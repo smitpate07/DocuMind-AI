@@ -1,23 +1,76 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { motion } from "framer-motion";
+import heroAsset from "@/assets/documind_hero.jpg.asset.json";
+import { SiteHeader } from "@/components/site/SiteHeader";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "DocuMind AI — Unlocking Document Intelligence" },
+      { name: "description", content: "Turn every document into instant, trustworthy answers with DocuMind AI." },
+      { property: "og:title", content: "DocuMind AI — Unlocking Document Intelligence" },
+      { property: "og:description", content: "Turn every document into instant, trustworthy answers with DocuMind AI." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: Home,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+// Position of the "Get Started" button inside the 1920×1072 hero image.
+const CTA = { left: 158 / 1920, top: 645 / 1072, width: 258 / 1920, height: 76 / 1072 };
+
+function Home() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="relative isolate flex h-dvh w-full flex-col overflow-hidden bg-background">
+      {/* ambient light around the image */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute left-1/2 top-1/2 h-[80vmin] w-[80vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-electric/10 blur-3xl [animation:drift_16s_ease-in-out_infinite]" />
+        <div className="absolute right-[5%] top-[20%] h-[50vmin] w-[50vmin] rounded-full bg-accent/10 blur-3xl [animation:drift_20s_ease-in-out_infinite_reverse]" />
+      </div>
+
+      <div className="absolute inset-x-0 top-0 z-30">
+        <SiteHeader showBrand={false} />
+      </div>
+
+      <main className="flex min-h-0 flex-1 items-center justify-center">
+        <motion.div
+          className="relative"
+          style={{ width: "min(100vw, calc(100dvh * 1920 / 1072))", aspectRatio: "1920 / 1072" }}
+          initial={{ opacity: 0, scale: 1.03 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <img
+            src={heroAsset.url}
+            alt="DocuMind AI — Unlocking Document Intelligence. Documents flowing into a glowing AI brain."
+            className="absolute inset-0 h-full w-full select-none object-contain"
+            fetchPriority="high"
+            draggable={false}
+          />
+          {/* soft edge blend into the page background */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 shadow-[inset_0_0_80px_40px_var(--background)]" />
+          {/* slow light sweep */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden mix-blend-screen">
+            <div className="absolute inset-y-0 w-1/3 bg-linear-to-r from-transparent via-primary/5 to-transparent [animation:shimmer_9s_ease-in-out_infinite]" />
+          </div>
+
+          <Link
+            to="/workspace"
+            aria-label="Get Started"
+            className="group absolute rounded-full outline-hidden transition-shadow duration-500 hover:shadow-[0_0_40px_4px_var(--glow)] focus-visible:ring-2 focus-visible:ring-ring"
+            style={{
+              left: `${CTA.left * 100}%`,
+              top: `${CTA.top * 100}%`,
+              width: `${CTA.width * 100}%`,
+              height: `${CTA.height * 100}%`,
+            }}
+          >
+            <span className="absolute inset-0 rounded-full bg-primary/0 transition-colors duration-500 group-hover:bg-primary/10" />
+            <span className="absolute -inset-1 rounded-full border border-primary/0 transition-all duration-700 group-hover:-inset-2 group-hover:border-primary/40" />
+          </Link>
+        </motion.div>
+      </main>
     </div>
   );
 }
