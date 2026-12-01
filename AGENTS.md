@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- html/body are overflow-hidden; each route is a h-dvh flex column (PageFrame) — keeps the no-scroll requirement.
+- Home "Get Started" is a transparent Link positioned in % over the image's button (coords in src/routes/index.tsx) — image stays the real visual.
+- Page transitions live in __root.tsx (motion.div keyed by pathname) — one place for all routes.
+- Contact form inserts into public.contact_submissions (anon insert-only RLS) — owner reads in Cloud.
