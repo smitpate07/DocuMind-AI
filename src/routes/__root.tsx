@@ -8,7 +8,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { useRouterState } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
@@ -130,6 +130,11 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // Server-rendered first paint stays visible; only client navigations animate in.
+  const firstRender = useRef(true);
+  useEffect(() => {
+    firstRender.current = false;
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -137,7 +142,7 @@ function RootComponent() {
       <motion.div
         key={pathname}
         className="h-dvh w-full"
-        initial={{ opacity: 0, filter: "blur(10px)", scale: 1.015 }}
+        initial={firstRender.current ? false : { opacity: 0, filter: "blur(10px)", scale: 1.015 }}
         animate={{ opacity: 1, filter: "blur(0px)", scale: 1 }}
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       >
@@ -147,7 +152,7 @@ function RootComponent() {
         key={`sweep-${pathname}`}
         aria-hidden="true"
         className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-px origin-left bg-primary"
-        initial={{ scaleX: 0, opacity: 1 }}
+        initial={firstRender.current ? false : { scaleX: 0, opacity: 1 }}
         animate={{ scaleX: 1, opacity: 0 }}
         transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
       />

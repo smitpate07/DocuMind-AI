@@ -37,8 +37,8 @@ function Home() {
         <motion.div
           className="relative"
           style={{ width: "min(100vw, calc(100dvh * 1920 / 1072))", aspectRatio: "1920 / 1072" }}
-          initial={{ opacity: 0, scale: 1.03 }}
-          animate={{ opacity: 1, scale: 1 }}
+          initial={{ scale: 1.03 }}
+          animate={{ scale: 1 }}
           transition={{ duration: 1.4, ease: [0.22, 1, 0.36, 1] }}
         >
           <img
