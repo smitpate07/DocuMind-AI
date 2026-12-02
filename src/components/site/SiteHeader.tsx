@@ -4,6 +4,7 @@ import { ArrowUpRight, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { LogoMark } from "./Logo";
 import { NAV_ITEMS } from "./nav";
+import { ParticleBackground } from "./ParticleBackground";
 
 export function SiteHeader({ showBrand = true }: { showBrand?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -54,7 +55,7 @@ export function SiteHeader({ showBrand = true }: { showBrand?: boolean }) {
       <AnimatePresence>
         {open && (
           <motion.div
-            className="fixed inset-0 z-50 flex"
+            className="fixed inset-0 z-50 isolate flex"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.35, delay: 0.1 } }}
@@ -63,12 +64,14 @@ export function SiteHeader({ showBrand = true }: { showBrand?: boolean }) {
             aria-label="Site navigation"
           >
             <motion.div
-              className="absolute inset-0 bg-background/95 backdrop-blur-xl"
+              className="absolute inset-0 overflow-hidden"
               initial={{ clipPath: "circle(0% at 95% 4%)" }}
               animate={{ clipPath: "circle(150% at 95% 4%)" }}
               exit={{ clipPath: "circle(0% at 95% 4%)" }}
               transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
-            />
+            >
+              <ParticleBackground />
+            </motion.div>
             <div className="relative flex h-full w-full flex-col px-5 sm:px-8 lg:px-12">
               <div className="flex h-16 shrink-0 items-center justify-between">
                 <Link to="/" className="flex items-center gap-2.5">
@@ -122,7 +125,7 @@ export function SiteHeader({ showBrand = true }: { showBrand?: boolean }) {
                     Document intelligence for teams who need answers, not archives.
                   </p>
                   <Link
-                    to="/workspace"
+                    to="/welcome"
                     className="glow-border inline-flex w-fit items-center gap-2 rounded-full px-6 py-3 text-sm text-foreground transition-colors hover:bg-primary/10"
                   >
                     Open the workspace <ArrowUpRight className="h-4 w-4 text-primary" />

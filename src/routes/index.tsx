@@ -56,7 +56,7 @@ function Home() {
           </div>
 
           <Link
-            to="/workspace"
+            to="/welcome"
             aria-label="Get Started"
             className="group absolute rounded-full outline-hidden transition-shadow duration-500 hover:shadow-[0_0_40px_4px_var(--glow)] focus-visible:ring-2 focus-visible:ring-ring"
             style={{
