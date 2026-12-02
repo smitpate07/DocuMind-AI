@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import particleWave from "@/assets/documind_particle_wave.jpg.asset.json";
+import particleWave from "@/assets/documind_particle_wave_v2.jpg.asset.json";
 
 export function ParticleBackground({ overlay = true }: { overlay?: boolean }) {
   return (
