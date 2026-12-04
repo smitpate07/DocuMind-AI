@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import heroAsset from "@/assets/documind_hero.jpg.asset.json";
-import { SiteHeader } from "@/components/site/SiteHeader";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -11,7 +10,9 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "DocuMind AI — Unlocking Document Intelligence" },
       { property: "og:description", content: "Turn every document into instant, trustworthy answers with DocuMind AI." },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: heroAsset.url },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: heroAsset.url },
     ],
   }),
   component: Home,
@@ -30,7 +31,14 @@ function Home() {
       </div>
 
       <div className="absolute inset-x-0 top-0 z-30">
-        <SiteHeader showBrand={false} />
+        <header className="relative z-40 flex h-16 shrink-0 items-center justify-end px-5 sm:px-8 lg:px-12">
+          <Link
+            to="/workspace"
+            className="hidden rounded-full border border-border px-4 py-1.5 text-xs font-medium tracking-wide text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground sm:inline-flex"
+          >
+            Workspace
+          </Link>
+        </header>
       </div>
 
       <main className="flex min-h-0 flex-1 items-center justify-center">
