@@ -1,9 +1,4 @@
-# DocuMind AI
-
-# Build a Premium Interactive Website – DocuMind AI
-
-Create a premium,high-end, visually sophisticated, interactive website for a product named **DocuMind AI – Unlocking Document Intelligence**.
-
+# DocuMind AI – Unlocking Document Intelligence
 Reference website: https://adgonline.in/
 
 Use the reference website for inspiration regarding its interactive experience, navigation patterns, visual presentation, and page transitions. Do not copy its branding, content, or exact design. Create an original and more modern experience for DocuMind AI.
