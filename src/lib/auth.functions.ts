@@ -17,6 +17,6 @@ export const isUsernameTaken = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ username: z.string().trim().toLowerCase().max(30) }).parse(d))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: row } = await supabaseAdmin.from("profiles").select("id").eq("username", data.username).maybeSingle();
+    const { data: row } = await (supabaseAdmin as any).from("profiles").select("id").eq("username", data.username).maybeSingle();
     return { taken: !!row };
   });

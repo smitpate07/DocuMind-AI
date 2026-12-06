@@ -4,7 +4,7 @@ export const USERNAME_RE = /^[a-z0-9_]{3,30}$/;
 
 export async function emailForUsername(username: string): Promise<string | null> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data } = await supabaseAdmin.from("profiles").select("id").eq("username", username).maybeSingle();
+  const { data } = await (supabaseAdmin as any).from("profiles").select("id").eq("username", username).maybeSingle();
   if (!data) return null;
   const { data: u } = await supabaseAdmin.auth.admin.getUserById(data.id);
   return u.user?.email ?? null;
