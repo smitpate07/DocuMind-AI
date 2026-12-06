@@ -1,8 +1,11 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity,
   ArrowLeft,
+  LogOut,
   BrainCircuit,
   CloudUpload,
   FileText,
@@ -18,7 +21,7 @@ import { LogoMark } from "@/components/site/Logo";
 import { ParticleBackground } from "@/components/site/ParticleBackground";
 import { pageHead } from "@/components/site/meta";
 
-export const Route = createFileRoute("/workspace")({
+export const Route = createFileRoute("/_authenticated/workspace")({
   head: () => pageHead("Workspace", "Upload documents, explore your files and ask questions in the DocuMind AI Document Intelligence Workspace."),
   component: Workspace,
 });
@@ -258,7 +261,7 @@ function Workspace() {
         <div className="hidden items-center justify-center gap-2 text-[11px] text-muted-foreground md:flex">
           <span className="h-1.5 w-1.5 rounded-full bg-chart-5" /> Files remain on this screen · AI processing not connected
         </div>
-        <Link to="/welcome" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"><ArrowLeft className="h-3.5 w-3.5" /> <span className="max-sm:hidden">Back to</span> Welcome</Link>
+        <div className="flex items-center gap-4"><Link to="/welcome" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"><ArrowLeft className="h-3.5 w-3.5" /> <span className="max-sm:hidden">Back to</span> Welcome</Link><SignOutButton /></div>
       </header>
 
       <div className="relative z-10 flex shrink-0 gap-2 px-3 pt-3 sm:px-4 lg:hidden" role="tablist" aria-label="Workspace panels">
@@ -275,5 +278,21 @@ function Workspace() {
         <div className={`min-h-0 ${tab === "ask" ? "grid" : "hidden"} lg:grid`}>{askPanel}</div>
       </main>
     </div>
+  );
+}
+
+function SignOutButton() {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  async function signOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    navigate({ to: "/auth", replace: true });
+  }
+  return (
+    <button type="button" onClick={signOut} className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground">
+      <LogOut className="h-3.5 w-3.5" /> <span className="max-sm:hidden">Sign out</span>
+    </button>
   );
 }
