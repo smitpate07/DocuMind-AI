@@ -1,28 +1,5 @@
 # DocuMind AI – Unlocking Document Intelligence
 
-## 4. GET STARTED – APPLICATION EXPERIENCE
-
-Create a separate application interface at:
-
-/workspace
-
-This should look like a professional AI document intelligence platform.
-
-Include:
-- Document upload interface.
-- Drag-and-drop upload area.
-- Supported file format indicators (PDF, DOCX, TXT).
-- Uploaded document list.
-- AI-powered document search.
-- Question-and-answer interface.
-- Document processing status.
-
-Use a clean, modern SaaS dashboard design.
-
-The application interface should be visually consistent with the main website while having its own functional workspace layout.
-
-Do not pretend that AI document processing works if no backend or AI integration is connected. Prepare the UI for future API integration.
-
 ## 5. VISUAL DESIGN AND ANIMATIONS
 
 Design direction:
