@@ -15,4 +15,16 @@ export default defineConfig({
     // nitro/vite builds from this
     server: { entry: "server" },
   },
+  vite: {
+    server: {
+      // Lovable-hosted assets (src/assets/*.asset.json) use /__l5e/... URLs that only
+      // Lovable's hosting serves. Proxy them in local dev so images load on localhost.
+      proxy: {
+        "/__l5e": {
+          target: "https://b025c9fe-88bc-4d19-a12d-eb86444d3403.lovableproject.com",
+          changeOrigin: true,
+        },
+      },
+    },
+  },
 });

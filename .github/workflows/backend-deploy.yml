@@ -1,0 +1,48 @@
+# Manual deploy: build -> push to ECR -> helm upgrade. Needs the GitHub environment to define
+# vars AWS_REGION, AWS_ROLE_ARN (terraform output github_deploy_role_arn), EKS_CLUSTER, ECR_REPOSITORY,
+# and a HELM_VALUES variable holding the environment's values file (from `terraform output helm_values`).
+name: backend-deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        type: choice
+        options: [dev]
+        default: dev
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    concurrency: deploy-${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          push: true
+          tags: ${{ vars.ECR_REPOSITORY }}:${{ github.sha }}
+      - uses: azure/setup-helm@v4
+      - name: Helm upgrade
+        env:
+          HELM_VALUES: ${{ vars.HELM_VALUES }}
+        run: |
+          aws eks update-kubeconfig --name "${{ vars.EKS_CLUSTER }}" --region "${{ vars.AWS_REGION }}"
+          printf '%s' "$HELM_VALUES" > values-env.yaml
+          helm upgrade --install documind backend/deploy/helm/documind \
+            --namespace documind --create-namespace \
+            -f values-env.yaml --set image.tag=${{ github.sha }} \
+            --wait --timeout 10m

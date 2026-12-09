@@ -32,3 +32,7 @@ dist-ssr
 *.sw?
 .lovable/
 supabase/
+.claude
+.env.local
+.env
+docs
