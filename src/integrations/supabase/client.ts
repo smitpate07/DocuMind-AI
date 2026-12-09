@@ -62,7 +62,7 @@ function createSupabaseClient() {
     throw new Error(message);
   }
 
-  return createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  const client = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     global: {
       fetch: createSupabaseFetch(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY),
     },
@@ -72,6 +72,7 @@ function createSupabaseClient() {
       autoRefreshToken: true,
     },
   });
+  return client;
 }
 
 let _supabase: ReturnType<typeof createSupabaseClient> | undefined;
