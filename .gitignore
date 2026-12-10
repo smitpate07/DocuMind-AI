@@ -36,3 +36,4 @@ supabase/
 .env.local
 .env
 docs
+backend/tests/

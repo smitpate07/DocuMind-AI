@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.data/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+
+# Deployment artifacts (environment-specific / contain state)
+deploy/helm/documind/values-*.yaml
+!deploy/helm/documind/values-aws.example.yaml
+deploy/terraform/**/.terraform/
+deploy/terraform/**/*.tfstate*
+deploy/terraform/**/tfplan
+deploy/terraform/**/terraform.tfvars

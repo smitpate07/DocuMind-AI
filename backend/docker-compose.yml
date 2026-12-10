@@ -1,0 +1,53 @@
+# Local dependencies: Postgres + pgvector and Redis (prebuilt images only, nothing is built).
+#   docker compose up -d
+#
+# Optional: run the app itself in containers too. This BUILDS the backend image:
+#   docker compose --profile app up --build
+x-app: &app
+  profiles: ["app"]
+  build: .
+  image: documind-backend:local
+  env_file: [{ path: .env, required: false }]
+  environment:
+    DATABASE_URL: postgresql+psycopg://documind:documind@postgres:5432/documind
+    REDIS_URL: redis://redis:6379/0
+    STORAGE_BACKEND: local
+    STORAGE_LOCAL_PATH: /data/storage
+  volumes: [storage:/data/storage]
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment: { POSTGRES_USER: documind, POSTGRES_PASSWORD: documind, POSTGRES_DB: documind }
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U documind"], interval: 5s, retries: 20 }
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, retries: 20 }
+
+  migrate:
+    <<: *app
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+
+  api:
+    <<: *app
+    ports: ["8000:8000"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  worker:
+    <<: *app
+    command: ["celery", "-A", "app.worker.celery_app", "worker", "-Q", "ingest,llm", "-c", "2", "--loglevel", "INFO"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+volumes:
+  pgdata:
+  storage:
