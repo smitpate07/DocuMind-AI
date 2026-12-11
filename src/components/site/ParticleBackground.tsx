@@ -7,7 +7,7 @@ export function ParticleBackground({ overlay = true }: { overlay?: boolean }) {
       <motion.img
         src={particleWave.url}
         alt=""
-        className="h-full w-full select-none object-cover object-center"
+        className="particle-bg-image h-full w-full select-none object-cover object-center"
         initial={{ scale: 1.055 }}
         animate={{ scale: 1 }}
         transition={{ duration: 1.5, ease: [0.22, 1, 0.36, 1] }}

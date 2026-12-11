@@ -6,42 +6,43 @@ import { PageFrame } from "@/components/site/PageFrame";
 import { pageHead } from "@/components/site/meta";
 
 export const Route = createFileRoute("/product")({
-  head: () => pageHead("Product", "Meet DocuMind AI, the document intelligence layer that reads, understands and answers."),
+  head: () => pageHead("Product", "Meet DocuMind AI: ask your documents questions, get cited answers, and turn them into reviewed summaries and comparisons."),
   component: Product,
 });
 
+// Four views of the product, each describing what it does today.
 const TABS = [
   {
     id: "overview",
     label: "Overview",
     icon: Layers,
     title: "One intelligence layer for every document.",
-    body: "DocuMind AI reads contracts, reports, research and records the way an expert would — then makes everything inside them searchable and answerable in plain language.",
-    stats: [["PDF · DOCX · TXT", "Formats"], ["Seconds", "Time to answer"], ["Cited", "Every response"]],
+    body: "DocuMind AI reads your contracts, reports, research and records, then lets you ask questions about them in plain language and turn them into reviewed summaries and comparisons.",
+    stats: [["PDF · DOCX · TXT", "Formats"], ["Seconds", "Time to answer"], ["Cited", "Every answer"]],
   },
   {
     id: "understanding",
     label: "Understanding",
     icon: Brain,
-    title: "Context, not keywords.",
-    body: "Models trained for long-form documents grasp structure, tables, clauses and intent, so answers reflect what a document actually means.",
-    stats: [["Tables", "Parsed"], ["Sections", "Mapped"], ["Entities", "Linked"]],
+    title: "Context, not just keywords.",
+    body: "Each document is read page by page and indexed by meaning as well as by keywords, so a question finds the right passage even when it uses different words. Summaries pull out the people, organisations, dates, obligations and risks.",
+    stats: [["Page by page", "Indexed"], ["Meaning + words", "Search"], ["Entities & risks", "In summaries"]],
   },
   {
     id: "retrieval",
     label: "Retrieval",
     icon: FileSearch,
     title: "Find the paragraph that matters.",
-    body: "Semantic search spans your whole library and returns the exact passage, with the source a click away.",
-    stats: [["Semantic", "Search"], ["Cross-doc", "Answers"], ["Source", "Linked"]],
+    body: "Search spans your whole library or a single collection and returns the exact passage, with the file and page cited. Earlier chats stay in your history, ready to reopen.",
+    stats: [["Hybrid", "Search"], ["Collections", "Scope"], ["File + page", "Cited"]],
   },
   {
     id: "trust",
     label: "Trust",
     icon: ShieldCheck,
-    title: "Built for enterprise scrutiny.",
-    body: "Every answer is grounded in your documents and traceable to its source, designed for teams with real compliance obligations.",
-    stats: [["Grounded", "Answers"], ["Private", "By design"], ["Auditable", "Trail"]],
+    title: "Built for scrutiny.",
+    body: "Answers come only from your documents and cite their sources; uncited answers are flagged. Summaries and comparisons wait for your review before they become reports, and your documents are private to your account.",
+    stats: [["Grounded", "Answers"], ["Private", "Per account"], ["Human", "Review"]],
   },
 ] as const;
 
@@ -62,7 +63,7 @@ function Product() {
             Documents that <span className="text-gradient font-light">answer back.</span>
           </motion.h1>
           <p className="max-w-md text-[clamp(0.85rem,1.9vh,1.05rem)] leading-relaxed text-muted-foreground">
-            DocuMind AI turns static files into a living knowledge base your whole team can question.
+            DocuMind AI turns static files into a private knowledge base you can question.
           </p>
           <div className="flex flex-wrap gap-2" role="tablist" aria-label="Product capabilities">
             {TABS.map((t) => (

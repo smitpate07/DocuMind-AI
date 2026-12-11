@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Code2, House, Info, Layers, Mail, Sparkles, Workflow } from "lucide-react";
 import { LogoMark } from "@/components/site/Logo";
 import { ParticleBackground } from "@/components/site/ParticleBackground";
 import { pageHead } from "@/components/site/meta";
@@ -11,9 +11,13 @@ export const Route = createFileRoute("/welcome")({
 });
 
 const EXPLORE = [
-  { to: "/product", label: "Product Overview", index: "01" },
-  { to: "/features", label: "Features", index: "02" },
-  { to: "/how-it-works", label: "How It Works", index: "03" },
+  { to: "/", label: "Home", icon: House },
+  { to: "/product", label: "Product Overview", icon: Layers },
+  { to: "/features", label: "Features", icon: Sparkles },
+  { to: "/how-it-works", label: "How It Works", icon: Workflow },
+  { to: "/about", label: "About", icon: Info },
+  { to: "/contact", label: "Contact", icon: Mail },
+  { to: "/docs", label: "API Docs", icon: Code2 },
 ] as const;
 
 function Welcome() {
@@ -80,9 +84,9 @@ function Welcome() {
               <Link
                 key={item.to}
                 to={item.to}
-                className="group flex items-center gap-4 border-b border-foreground/15 py-[clamp(0.6rem,2vh,1.15rem)] backdrop-blur-[2px]"
+                className="group flex items-center gap-4 border-b border-foreground/15 py-[clamp(0.4rem,1.35vh,0.85rem)] backdrop-blur-[2px]"
               >
-                <span className="font-mono text-[10px] text-primary/80">{item.index}</span>
+                <item.icon className="h-4 w-4 shrink-0 text-primary/80 transition-colors group-hover:text-primary" strokeWidth={1.5} aria-hidden="true" />
                 <span className="font-display text-[clamp(0.9rem,2.3vh,1.3rem)] font-light transition-all duration-500 group-hover:translate-x-2 group-hover:text-primary">
                   {item.label}
                 </span>
