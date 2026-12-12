@@ -212,10 +212,47 @@ html[data-theme="light"] .particle-bg-image {
   50% { transform: translate3d(2%, -3%, 0) scale(1.08); opacity: 0.85; }
 }
 @keyframes dash { to { stroke-dashoffset: -40; } }
-@keyframes shimmer { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
-/* Home hero: slow glow over the AI brain, and a soft ring that expands from Get Started. */
-@keyframes breathe { 0%, 100% { opacity: 0.35; transform: scale(0.96); } 50% { opacity: 0.75; transform: scale(1.04); } }
-@keyframes pulse-ring { 0% { opacity: 0.55; transform: scale(1); } 70%, 100% { opacity: 0; transform: scale(1.35, 1.7); } }
+
+/*
+ * Circle pointer (src/components/site/CircleCursor.tsx): only active on precise-pointer devices, when the
+ * component adds .circle-cursor to <html>. Text fields keep the normal I-beam.
+ */
+html.circle-cursor,
+html.circle-cursor * {
+  cursor: none !important;
+}
+html.circle-cursor :is(input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="range"]):not([type="file"]), textarea, [contenteditable="true"]) {
+  cursor: text !important;
+}
+.circle-cursor-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2147483647;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid rgb(255 255 255 / 0.9);
+  border-radius: 9999px;
+  pointer-events: none;
+  mix-blend-mode: difference; /* stays visible on both dark and light backgrounds */
+  transition: width 0.25s ease, height 0.25s ease, opacity 0.2s ease, border-width 0.25s ease;
+  will-change: transform;
+}
+.circle-cursor-ring[data-state="hover"] {
+  width: 52px;
+  height: 52px;
+  border-width: 1px;
+}
+.circle-cursor-ring[data-state="hidden"] {
+  opacity: 0;
+}
+.circle-cursor-ring[data-pressed="true"] {
+  width: 26px;
+  height: 26px;
+}
+html:not(.circle-cursor) .circle-cursor-ring {
+  display: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
