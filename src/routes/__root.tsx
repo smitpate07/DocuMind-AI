@@ -13,6 +13,7 @@ import { motion } from "framer-motion";
 import { useRouterState } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { Toaster } from "@/components/ui/sonner";
+import { CircleCursor } from "@/components/site/CircleCursor";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -167,6 +168,7 @@ function RootComponent() {
         transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
       />
       <Toaster />
+      <CircleCursor />
     </QueryClientProvider>
   );
 }
