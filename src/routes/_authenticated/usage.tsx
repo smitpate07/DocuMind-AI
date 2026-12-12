@@ -104,7 +104,7 @@ function UsagePage() {
 
   return (
     <div className="relative isolate flex h-dvh w-full flex-col overflow-hidden">
-      <ParticleBackground />
+      <ParticleBackground motion="calm" />
       <header className="relative z-10 grid h-16 shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 border-b border-border bg-background/25 px-4 backdrop-blur-md sm:px-6">
         <Link to="/" className="flex items-center gap-2.5" aria-label="DocuMind AI home">
           <LogoMark />
