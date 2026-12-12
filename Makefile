@@ -4,6 +4,7 @@
 #   make help                 list every target
 #   make setup                one-time local setup
 #   make dev-api / dev-worker / dev-frontend    one per terminal window
+#   make dev-api PROFILE=cloud                  same, against cloud services (backend/.env.cloud)
 #
 # Deploy targets touch AWS and ask for confirmation first. Override the environment with ENV=prod etc.
 
@@ -14,6 +15,9 @@ MAKEFLAGS += --no-print-directory
 
 # ------------------------------------------------------------------------------------------- Settings
 ENV          ?= dev
+# Settings profile for local runs: local (backend/.env.local or .env) | cloud (backend/.env.cloud)
+PROFILE      ?= local
+export DOCUMIND_PROFILE := $(PROFILE)
 PYTHON       ?= python
 BACKEND      := backend
 # Windows venvs keep executables in Scripts/, macOS/Linux in bin/.
@@ -45,10 +49,10 @@ help: ## Show this help
 	@awk 'BEGIN {FS = ":.*## "} /^##@/ {printf "\n\033[1m%s\033[0m\n", substr($$0, 5)} \
 	  /^[a-zA-Z0-9_-]+:.*## / {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 	@echo ""
-	@echo "Variables: ENV=$(ENV)  API_PORT=$(API_PORT)  IMAGE_TAG=<git sha>  NAME=<migration name>  PORT=<port>"
+	@echo "Variables: PROFILE=$(PROFILE) (local|cloud)  ENV=$(ENV)  API_PORT=$(API_PORT)  IMAGE_TAG=<git sha>  NAME=<migration name>  PORT=<port>"
 
 ##@ Local setup (one time)
-.PHONY: setup venv install env fe-install
+.PHONY: setup venv install env fe-install profile cloud-env
 setup: deps-up venv install env migrate fe-install ## Everything: deps, venv, packages, .env, DB tables, frontend deps
 	@echo "Setup done. Now run: make dev-api | make dev-worker | make dev-frontend (one per window)"
 
@@ -57,6 +61,12 @@ venv: ## Create the backend Python virtualenv (backend/.venv)
 
 install: venv ## Install backend dependencies (incl. dev tools)
 	cd $(BACKEND) && $(VENV_BIN)/python -m pip install --upgrade pip && $(VENV_BIN)/pip install -e ".[dev]"
+
+profile: ## Show which settings profile and services the backend would use
+	@cd $(BACKEND) && $(VENV_BIN)/python -c "from app.core.config import active_profile, profile_env_files, get_settings as g; s=g(); print('profile:', active_profile(), '| file(s):', ', '.join(profile_env_files())); print('env:', s.env, '| storage:', s.storage_backend, '| llm:', s.llm_provider, '| embeddings:', s.embedding_provider); print('database host:', s.database_url.split('@')[-1].split('/')[0]); print('redis host:', s.redis_url.split('@')[-1].split('/')[0])"
+
+cloud-env: ## Create backend/.env.cloud from .env.cloud.example if it does not exist
+	@if [ -f $(BACKEND)/.env.cloud ]; then echo "backend/.env.cloud exists (not overwritten)"; 	else cp $(BACKEND)/.env.cloud.example $(BACKEND)/.env.cloud && echo "Created backend/.env.cloud: fill in your cloud values"; fi
 
 env: ## Create backend/.env from .env.example if it does not exist
 	@if [ -f $(BACKEND)/.env ]; then echo "backend/.env exists (not overwritten)"; \
@@ -131,8 +141,8 @@ check: ## Readiness of the running API (database, redis, storage)
 
 test: test-backend test-frontend ## All tests
 
-test-backend: ## Backend tests (needs deps-up; uses a separate documind_test database)
-	cd $(BACKEND) && $(VENV_BIN)/pytest
+test-backend: ## Backend tests (needs deps-up; uses a separate documind_test database; always local profile)
+	cd $(BACKEND) && DOCUMIND_PROFILE=local $(VENV_BIN)/pytest
 
 test-frontend: ## Frontend tests
 	npx vitest run
