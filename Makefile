@@ -26,14 +26,13 @@ WORKER_POOL  ?= $(if $(filter Windows_NT,$(OS)),solo,prefork)
 API_PORT     ?= 8000
 TF_DIR       := $(BACKEND)/deploy/terraform/envs/$(ENV)
 CHART        := $(BACKEND)/deploy/helm/documind
-HELM_VALUES  ?= $(CHART)/values-$(ENV).yaml
-NAMESPACE    ?= documind
-RELEASE      ?= documind
+ECS_SCRIPTS  := $(BACKEND)/deploy/ecs
 # Lazily evaluated (only when a deploy target uses them), so local targets never need terraform/aws.
 IMAGE_TAG    ?= $(shell git rev-parse --short=12 HEAD)
 AWS_REGION    = $(shell terraform -chdir=$(TF_DIR) output -raw region)
 ECR_REPO      = $(shell terraform -chdir=$(TF_DIR) output -raw ecr_repository_url)
-EKS_CLUSTER   = $(shell terraform -chdir=$(TF_DIR) output -raw cluster_name)
+ECS_CLUSTER   = $(shell terraform -chdir=$(TF_DIR) output -raw cluster_name)
+LOG_GROUP     = $(shell terraform -chdir=$(TF_DIR) output -raw log_group)
 
 define confirm
 @read -r -p "$(1) [y/N] " ans; if [ "$$ans" != "y" ] && [ "$$ans" != "Y" ]; then echo "Aborted."; exit 1; fi
@@ -189,10 +188,10 @@ tf-validate: ## terraform init (no backend) + validate
 	terraform -chdir=$(TF_DIR) init -backend=false -input=false >/dev/null
 	terraform -chdir=$(TF_DIR) validate
 
-helm-lint: ## helm lint + render the chart with the AWS example values
+helm-lint: ## helm lint the Kubernetes chart (kept for other clouds; AWS runs on ECS)
 	$(call need,helm)
 	helm lint $(CHART) -f $(CHART)/values-aws.example.yaml
-	helm template $(RELEASE) $(CHART) -f $(CHART)/values-aws.example.yaml >/dev/null && echo "helm template OK"
+	helm template documind $(CHART) -f $(CHART)/values-aws.example.yaml >/dev/null && echo "helm template OK"
 
 ##@ Deployment: infrastructure (Terraform, ENV=$(ENV))
 .PHONY: tf-init tf-plan tf-apply tf-output tf-destroy
@@ -237,42 +236,33 @@ image-push: ecr-login ## Tag and push the image to ECR
 	docker tag documind-backend:$(IMAGE_TAG) $(ECR_REPO):$(IMAGE_TAG)
 	docker push $(ECR_REPO):$(IMAGE_TAG)
 
-##@ Deployment: Kubernetes (Helm)
-.PHONY: kubeconfig secret-store helm-values deploy ship status logs-api logs-worker rollback uninstall
-kubeconfig: ## Point kubectl at the environment's EKS cluster
+##@ Deployment: app on ECS Fargate (ENV=$(ENV))
+.PHONY: deploy ship status logs-api logs-worker logs-migrate rollback shell-api
+deploy: ## Roll out IMAGE_TAG: new task revisions -> DB migration -> services (auto-rollback if unhealthy)
 	$(call need,aws)
-	aws eks update-kubeconfig --name $(EKS_CLUSTER) --region $(AWS_REGION)
-
-secret-store: kubeconfig ## Apply the External Secrets ClusterSecretStore (once per cluster)
-	terraform -chdir=$(TF_DIR) output -raw cluster_secret_store_manifest | kubectl apply -f -
-
-helm-values: ## Generate $(HELM_VALUES) from Terraform outputs (edit SUPABASE_URL, CORS_ORIGINS, host after)
-	@if [ -f $(HELM_VALUES) ]; then echo "$(HELM_VALUES) exists (not overwritten)"; \
-	else terraform -chdir=$(TF_DIR) output -raw helm_values > $(HELM_VALUES) && echo "Wrote $(HELM_VALUES): edit it before deploying"; fi
-
-deploy: kubeconfig ## helm upgrade --install with IMAGE_TAG (runs DB migrations via a hook)
-	$(call need,helm)
-	@test -f $(HELM_VALUES) || { echo "Missing $(HELM_VALUES). Run: make helm-values ENV=$(ENV)"; exit 1; }
-	@! grep -qE "YOUR-PROJECT-REF|REPLACE_WITH|example\.com" $(HELM_VALUES) || { echo "$(HELM_VALUES) still has placeholders; edit it first."; exit 1; }
 	$(call confirm,Deploy image tag $(IMAGE_TAG) to '$(ENV)'?)
-	helm upgrade --install $(RELEASE) $(CHART) --namespace $(NAMESPACE) --create-namespace \
-	  -f $(HELM_VALUES) --set image.tag=$(IMAGE_TAG) --wait --timeout 10m
+	bash $(ECS_SCRIPTS)/deploy.sh $(ECS_CLUSTER) $(ECR_REPO):$(IMAGE_TAG) $(AWS_REGION)
 
 ship: image-build image-push deploy ## Build, push and deploy the current commit
 
-status: ## Pods, autoscalers and ingress in the app namespace
-	kubectl -n $(NAMESPACE) get pods,hpa,scaledobjects,ingress -o wide
+status: ## Running vs desired tasks and rollout state per service
+	$(call need,aws)
+	aws ecs describe-services --region $(AWS_REGION) --cluster $(ECS_CLUSTER) --services $(ECS_CLUSTER)-api $(ECS_CLUSTER)-worker-ingest $(ECS_CLUSTER)-worker-llm --query "services[].{service:serviceName,running:runningCount,desired:desiredCount,rollout:deployments[0].rolloutState}" --output table
 
-logs-api: ## Follow API logs
-	kubectl -n $(NAMESPACE) logs -f -l app.kubernetes.io/component=api --max-log-requests 10 --tail 100
+logs-api: ## Follow API logs (CloudWatch)
+	aws logs tail $(LOG_GROUP) --region $(AWS_REGION) --follow --log-stream-name-prefix api
 
 logs-worker: ## Follow worker logs (both queues)
-	kubectl -n $(NAMESPACE) logs -f -l 'app.kubernetes.io/component in (worker-ingest,worker-llm)' --max-log-requests 10 --tail 100
+	aws logs tail $(LOG_GROUP) --region $(AWS_REGION) --follow --log-stream-name-prefix worker
 
-rollback: ## Roll back to the previous Helm release
-	$(call confirm,Roll back release '$(RELEASE)' in '$(ENV)' to the previous version?)
-	helm rollback $(RELEASE) --namespace $(NAMESPACE) --wait
+logs-migrate: ## Show the latest database migration logs
+	aws logs tail $(LOG_GROUP) --region $(AWS_REGION) --since 1h --log-stream-name-prefix migrate
 
-uninstall: ## Remove the app from the cluster (infrastructure stays)
-	$(call confirm,Uninstall '$(RELEASE)' from '$(ENV)'?)
-	helm uninstall $(RELEASE) --namespace $(NAMESPACE)
+rollback: ## Put every service back on its previous task revision
+	$(call need,aws)
+	$(call confirm,Roll back all services in '$(ENV)' to their previous revision?)
+	bash $(ECS_SCRIPTS)/rollback.sh $(ECS_CLUSTER) $(AWS_REGION)
+
+shell-api: ## Open a shell inside a running API task (ECS Exec; needs the AWS Session Manager plugin)
+	$(call need,aws)
+	aws ecs execute-command --region $(AWS_REGION) --cluster $(ECS_CLUSTER) --container app --interactive --command /bin/sh --task $(shell aws ecs list-tasks --region $(AWS_REGION) --cluster $(ECS_CLUSTER) --service-name $(ECS_CLUSTER)-api --query "taskArns[0]" --output text)
