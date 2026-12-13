@@ -55,7 +55,7 @@ The same parts as in the picture, with the technology behind each:
 | AI model | Writes answers and summaries | Google Gemini |
 | Database | Text, search index, chats and reports | PostgreSQL with pgvector |
 | File storage | Your original files | Amazon S3 (or any S3-compatible storage) |
-| Hosting | Runs the backend in the cloud | Docker and Kubernetes on AWS, set up with Terraform and Helm |
+| Hosting | Runs the backend in the cloud | Docker containers on AWS ECS Fargate, set up with Terraform |
 
 ### Project folders
 

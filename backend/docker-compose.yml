@@ -28,6 +28,8 @@ services:
 
   redis:
     image: redis:7-alpine
+    # Memory only: job messages (which can carry encrypted user API keys) are never written to disk.
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
     ports: ["6379:6379"]
     healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, retries: 20 }
 
