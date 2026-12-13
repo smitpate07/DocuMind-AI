@@ -1,6 +1,7 @@
 // Typed client for the DocuMind AI backend (backend/ in this repo).
 // The backend verifies the user's Supabase access token, so every call sends it as a bearer token.
 import { supabase } from "@/integrations/supabase/client";
+import { aiKeyHeaders, requestAiKey, type AiKeys } from "@/lib/ai-keys";
 
 export const AI_DISCLAIMER = "DocuMind AI can make mistakes. Check important information against your documents.";
 
@@ -87,10 +88,12 @@ export type ConversationMessage = { id: string; role: "user" | "assistant"; cont
 export type ConversationDetail = Conversation & { messages: ConversationMessage[] };
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  constructor(public status: number, message: string, public code?: string) {
     super(message);
   }
 }
+
+const KEY_ERRORS = ["ai_key_required", "ai_key_rejected"];
 
 async function authHeader(): Promise<Record<string, string>> {
   const { data } = await supabase.auth.getSession();
@@ -99,26 +102,32 @@ async function authHeader(): Promise<Record<string, string>> {
   return { Authorization: `Bearer ${token}` };
 }
 
-async function errorMessage(res: Response): Promise<string> {
+async function toApiError(res: Response): Promise<ApiError> {
+  let message = res.status === 429 ? "Too many requests. Please wait a moment." : `Request failed (${res.status})`;
+  let code: string | undefined;
   try {
     const body = await res.json();
-    if (typeof body.detail === "string") return body.detail;
-    if (Array.isArray(body.detail)) return body.detail.map((d: { msg?: string }) => d.msg).join("; ");
+    if (typeof body.detail === "string") message = body.detail;
+    else if (Array.isArray(body.detail)) message = body.detail.map((d: { msg?: string }) => d.msg).join("; ");
+    if (typeof body.code === "string") code = body.code;
   } catch {
     /* not JSON */
   }
-  return res.status === 429 ? "Too many requests. Please wait a moment." : `Request failed (${res.status})`;
+  // Missing or rejected AI key: open the key dialog so the user can fix it right away.
+  if (code && KEY_ERRORS.includes(code)) requestAiKey(message);
+  return new ApiError(res.status, message, code);
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`${API_URL}/api${path}`, { ...init, headers: { ...(await authHeader()), ...init.headers } });
+    // The user's own AI key (kept only in this browser) travels with the request; the server never stores it.
+    res = await fetch(`${API_URL}/api${path}`, { ...init, headers: { ...(await authHeader()), ...aiKeyHeaders(), ...init.headers } });
   } catch (error) {
     if (error instanceof ApiError) throw error;
     throw new ApiError(0, "Can't reach the DocuMind AI service. Check your connection and try again.");
   }
-  if (!res.ok) throw new ApiError(res.status, await errorMessage(res));
+  if (!res.ok) throw await toApiError(res);
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }
@@ -158,6 +167,14 @@ export const api = {
     }),
   listReviews: () => request<Review[]>("/reviews"),
   usage: (days = 30) => request<Usage>(`/usage?days=${days}`),
+  /** Test a key with one small call to the provider. The key is not stored by the server. */
+  checkAiKey: (keys: AiKeys) =>
+    request<{ ok: boolean; provider: string; embedding_model: string }>("/ai-keys/check", {
+      method: "POST",
+      ...json({ provider: keys.provider, api_key: keys.apiKey, hf_token: keys.hfToken ?? null }),
+    }),
+  aiKeyStatus: () => request<{ embedding_model: string; reindex_needed: number }>("/ai-keys/status"),
+  reindexDocuments: () => request<{ queued: number }>("/documents/reindex", { method: "POST" }),
   listConversations: (search?: string) =>
     request<Conversation[]>(`/conversations${search?.trim() ? `?q=${encodeURIComponent(search.trim())}` : ""}`),
   getConversation: (id: string) => request<ConversationDetail>(`/conversations/${id}`),
@@ -169,7 +186,7 @@ export const api = {
   deleteReview: (id: string) => request<void>(`/reviews/${id}`, { method: "DELETE" }),
   async downloadReport(id: string, format: "pdf" | "docx") {
     const res = await fetch(`${API_URL}/api/reports/${id}/download?format=${format}`, { headers: await authHeader() });
-    if (!res.ok) throw new ApiError(res.status, await errorMessage(res));
+    if (!res.ok) throw await toApiError(res);
     const name = /filename="([^"]+)"/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ?? `report.${format}`;
     const url = URL.createObjectURL(await res.blob());
     const link = Object.assign(document.createElement("a"), { href: url, download: name });
@@ -195,14 +212,14 @@ export async function streamChat(
     res = await fetch(`${API_URL}/api/chat/stream`, {
       method: "POST",
       signal: signal ?? null,
-      headers: { ...(await authHeader()), "Content-Type": "application/json" },
+      headers: { ...(await authHeader()), ...aiKeyHeaders(), "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
   } catch (error) {
     if (error instanceof ApiError || (error as Error).name === "AbortError") throw error;
     throw new ApiError(0, "Can't reach the DocuMind AI service. Check your connection and try again.");
   }
-  if (!res.ok || !res.body) throw new ApiError(res.status, await errorMessage(res));
+  if (!res.ok || !res.body) throw await toApiError(res);
 
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = "";
@@ -221,7 +238,10 @@ export async function streamChat(
       if (event === "meta") handlers.onMeta?.(data);
       else if (event === "token") handlers.onToken(data.text);
       else if (event === "done") handlers.onDone(data);
-      else if (event === "error") throw new ApiError(503, data.message);
+      else if (event === "error") {
+        if (data.code === "ai_key") requestAiKey(data.message);
+        throw new ApiError(503, data.message, data.code);
+      }
     }
   }
 }

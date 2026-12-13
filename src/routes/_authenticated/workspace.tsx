@@ -17,12 +17,14 @@ import { useEffect, useRef, useState, type DragEvent, type FormEvent } from "rea
 import { LogoMark } from "@/components/site/Logo";
 import { ParticleBackground } from "@/components/site/ParticleBackground";
 import { pageHead } from "@/components/site/meta";
+import { AiKeyDialog } from "@/components/workspace/AiKeyDialog";
 import { ChatHistory } from "@/components/workspace/ChatHistory";
 import { DocumentList } from "@/components/workspace/DocumentList";
 import { InsightsPanel } from "@/components/workspace/InsightsPanel";
 import { ProfileMenu } from "@/components/site/ProfileMenu";
 import { useSignedInUser } from "@/hooks/use-signed-in-user";
 import { useWorkspaceTheme } from "@/lib/theme";
+import { onAiKeyRequested, useAiKeys } from "@/lib/ai-keys";
 import { AI_DISCLAIMER, api, streamChat, type Citation, type Conversation } from "@/lib/documind-api";
 
 export const Route = createFileRoute("/_authenticated/workspace")({
@@ -38,6 +40,13 @@ function Workspace() {
   const queryClient = useQueryClient();
   const theme = useWorkspaceTheme();
   const user = useSignedInUser();
+  // Bring-your-own key: required before AI features work. It lives only in this browser.
+  const aiKeys = useAiKeys(); // undefined while loading, null when this browser has no key
+  const [keyDialog, setKeyDialog] = useState<{ open: boolean; reason?: string | undefined }>({ open: false });
+  useEffect(() => {
+    if (aiKeys === null) setKeyDialog((d) => (d.open ? d : { open: true }));
+  }, [aiKeys]);
+  useEffect(() => onAiKeyRequested((reason) => setKeyDialog({ open: true, reason })), []);
   const [drag, setDrag] = useState(false);
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
@@ -344,6 +353,12 @@ function Workspace() {
 
   return (
     <div className="relative isolate flex h-dvh w-full flex-col overflow-hidden">
+      <AiKeyDialog
+        open={keyDialog.open}
+        required={aiKeys === null}
+        reason={keyDialog.reason}
+        onOpenChange={(open) => setKeyDialog({ open })}
+      />
       <ParticleBackground motion="calm" />
       <header className="relative z-10 grid h-16 shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 border-b border-border bg-background/25 px-4 backdrop-blur-md sm:px-6">
         <Link to="/" className="flex items-center gap-2.5" aria-label="DocuMind AI home">

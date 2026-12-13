@@ -1,7 +1,8 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import type { User } from "@supabase/supabase-js";
-import { BarChart3, LayoutDashboard, LogOut, Moon, Sun } from "lucide-react";
+import { BarChart3, KeyRound, LayoutDashboard, LogOut, Moon, Sun } from "lucide-react";
+import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
   DropdownMenu,
@@ -14,6 +15,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { ThemeChoice } from "@/lib/theme";
+import { AiKeyDialog } from "@/components/workspace/AiKeyDialog";
+import { clearAiKeys, keyHint, useAiKeys } from "@/lib/ai-keys";
 
 function displayName(user: User) {
   const username = user.user_metadata?.["username"] as string | undefined;
@@ -47,8 +50,11 @@ export function ProfileMenu({
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const name = displayName(user);
+  const aiKeys = useAiKeys();
+  const [keyDialog, setKeyDialog] = useState(false);
 
   async function signOut() {
+    clearAiKeys(); // the AI key never outlives the session on this browser
     await queryClient.cancelQueries();
     queryClient.clear();
     await supabase.auth.signOut();
@@ -56,6 +62,7 @@ export function ProfileMenu({
   }
 
   return (
+    <>
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label="Account menu"
@@ -81,6 +88,13 @@ export function ProfileMenu({
             <BarChart3 className="h-4 w-4" /> Usage
           </Link>
         </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => setKeyDialog(true)} className="cursor-pointer">
+          <KeyRound className="h-4 w-4" />
+          <span className="flex-1">AI provider & key</span>
+          <span className="font-mono text-[10px] text-muted-foreground">
+            {aiKeys ? `${aiKeys.provider} ${keyHint(aiKeys.apiKey)}` : "not set"}
+          </span>
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         {theme && (
           <>
@@ -102,5 +116,7 @@ export function ProfileMenu({
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+    <AiKeyDialog open={keyDialog} onOpenChange={setKeyDialog} />
+    </>
   );
 }

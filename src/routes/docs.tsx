@@ -26,6 +26,7 @@ const GROUPS: { name: string; blurb: string; endpoints: Endpoint[] }[] = [
       { method: "POST", path: "/documents/{id}/reprocess", text: "Process a document again, e.g. after a failure." },
       { method: "DELETE", path: "/documents/{id}", text: "Delete a document, its chunks and vectors, and its stored file. It is also removed from any collection." },
       { method: "GET", path: "/documents/{id}/pages/{page}", text: "Text of one page, used to show a citation in context." },
+      { method: "POST", path: "/documents/reindex", text: "Re-index every workspace document that was indexed with a different AI provider than the key sent with this request (after switching provider)." },
     ],
   },
   {
@@ -78,6 +79,14 @@ const GROUPS: { name: string; blurb: string; endpoints: Endpoint[] }[] = [
       { method: "DELETE", path: "/reviews/{id}", text: "Delete a review." },
       { method: "GET", path: "/reports", text: "List approved reviews (reports)." },
       { method: "GET", path: "/reports/{id}/download", params: "format=pdf|docx", text: "Download an approved report as PDF or Word." },
+    ],
+  },
+  {
+    name: "Your AI key",
+    blurb: "DocuMind runs on each user's own Gemini, OpenAI or Groq key. Send it with every AI request in headers: `X-AI-Provider` (gemini | openai | groq), `X-AI-Key`, and `X-HF-Token` for Groq. The server uses it in memory only and never stores it.",
+    endpoints: [
+      { method: "POST", path: "/ai-keys/check", text: "Test a key with one small call to the provider: `{ provider, api_key, hf_token? }`. Nothing is stored. A rejected key returns 400 with code `ai_key_rejected`; a missing key on any AI request returns 428 with code `ai_key_required`." },
+      { method: "GET", path: "/ai-keys/status", text: "Which embedding model the key in the headers indexes with, and how many of your documents need re-indexing for it." },
     ],
   },
   {
@@ -146,7 +155,7 @@ function ApiDocs() {
             </li>
             <li className="flex gap-2.5">
               <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-              <span>Send <code className="rounded bg-primary/10 px-1 font-mono">Authorization: Bearer &lt;Supabase access token&gt;</code>. You only ever see your own data.</span>
+              <span>Send <code className="rounded bg-primary/10 px-1 font-mono">Authorization: Bearer &lt;Supabase access token&gt;</code>, plus your own AI key headers on AI requests (see "Your AI key"). You only ever see your own data.</span>
             </li>
             <li className="flex gap-2.5">
               <Radio className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
