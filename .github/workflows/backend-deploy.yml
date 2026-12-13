@@ -1,6 +1,11 @@
-# Manual deploy: build -> push to ECR -> helm upgrade. Needs the GitHub environment to define
-# vars AWS_REGION, AWS_ROLE_ARN (terraform output github_deploy_role_arn), EKS_CLUSTER, ECR_REPOSITORY,
-# and a HELM_VALUES variable holding the environment's values file (from `terraform output helm_values`).
+# Manual deploy to AWS ECS Fargate: build -> push to ECR -> backend/deploy/ecs/deploy.sh
+# (new task revisions -> database migration -> services, with automatic rollback if unhealthy).
+#
+# Uses GitHub OIDC (no stored AWS keys). The GitHub environment named below must define these variables:
+#   AWS_ROLE_ARN    terraform output github_deploy_role_arn
+#   AWS_REGION      e.g. us-east-1
+#   ECS_CLUSTER     terraform output cluster_name
+#   ECR_REPOSITORY  terraform output ecr_repository_url
 name: backend-deploy
 
 on:
@@ -23,26 +28,25 @@ jobs:
     concurrency: deploy-${{ inputs.environment }}
     steps:
       - uses: actions/checkout@v4
+
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
-      - id: ecr
-        uses: aws-actions/amazon-ecr-login@v2
-      - name: Build and push
+
+      - uses: aws-actions/amazon-ecr-login@v2
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build and push image
         uses: docker/build-push-action@v6
         with:
           context: backend
+          platforms: linux/amd64
           push: true
           tags: ${{ vars.ECR_REPOSITORY }}:${{ github.sha }}
-      - uses: azure/setup-helm@v4
-      - name: Helm upgrade
-        env:
-          HELM_VALUES: ${{ vars.HELM_VALUES }}
-        run: |
-          aws eks update-kubeconfig --name "${{ vars.EKS_CLUSTER }}" --region "${{ vars.AWS_REGION }}"
-          printf '%s' "$HELM_VALUES" > values-env.yaml
-          helm upgrade --install documind backend/deploy/helm/documind \
-            --namespace documind --create-namespace \
-            -f values-env.yaml --set image.tag=${{ github.sha }} \
-            --wait --timeout 10m
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Deploy to ECS
+        run: bash backend/deploy/ecs/deploy.sh "${{ vars.ECS_CLUSTER }}" "${{ vars.ECR_REPOSITORY }}:${{ github.sha }}" "${{ vars.AWS_REGION }}"

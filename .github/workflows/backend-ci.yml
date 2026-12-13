@@ -46,6 +46,8 @@ jobs:
       - run: terraform fmt -check -recursive deploy/terraform
       - run: terraform init -backend=false && terraform validate
         working-directory: backend/deploy/terraform/envs/dev
+      - name: Deploy scripts (syntax)
+        run: bash -n deploy/ecs/deploy.sh && bash -n deploy/ecs/rollback.sh
       - uses: azure/setup-helm@v4
       - run: |
           helm lint deploy/helm/documind -f deploy/helm/documind/values-aws.example.yaml
