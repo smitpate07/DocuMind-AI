@@ -86,6 +86,7 @@ export function InsightsPanel({ docs, onActivity }: { docs: ApiDocument[]; onAct
   const [analyzeId, setAnalyzeId] = useState("");
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [focus, setFocus] = useState("");
+  const [analyzeFocus, setAnalyzeFocus] = useState("");
   const [activeJob, setActiveJob] = useState<ActiveJob | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
@@ -155,10 +156,11 @@ export function InsightsPanel({ docs, onActivity }: { docs: ApiDocument[]; onAct
 
   const start = useMutation({
     mutationFn: async (args: { kind: "analysis" | "compare"; revisionOf?: string; ids?: string[] }) => {
+      // A revision sends no focus: the server reuses the one the original result was made with.
       const result =
         args.kind === "analysis"
-          ? await api.analyze(args.ids?.[0] ?? analyzeId, args.revisionOf)
-          : await api.compare(args.ids ?? selectedCompare, focus, args.revisionOf);
+          ? await api.analyze(args.ids?.[0] ?? analyzeId, args.revisionOf ? undefined : analyzeFocus, args.revisionOf)
+          : await api.compare(args.ids ?? selectedCompare, args.revisionOf ? undefined : focus, args.revisionOf);
       return { id: result.job_id, kind: args.kind };
     },
     onMutate: () => setError(null),
@@ -330,6 +332,7 @@ export function InsightsPanel({ docs, onActivity }: { docs: ApiDocument[]; onAct
               </div>
             )}
             {uploadHint}
+            <input value={analyzeFocus} onChange={(event) => setAnalyzeFocus(event.target.value)} maxLength={1000} placeholder="Optional focus, e.g. payment terms and penalties" aria-label="Analysis focus" className={selectClass} />
             <button type="button" disabled={!analyzeId || busy || !isReady(analyzeId)} onClick={() => start.mutate({ kind: "analysis" })} className={primaryButton}>
               <Sparkles className="h-3.5 w-3.5 text-primary" /> Analyse document
             </button>

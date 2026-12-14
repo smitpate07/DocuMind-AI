@@ -63,7 +63,7 @@ const GROUPS: { name: string; blurb: string; endpoints: Endpoint[] }[] = [
     name: "Analyze & Compare",
     blurb: "Long-running AI work runs as background jobs. Start one, poll the job, then open the review it produced.",
     endpoints: [
-      { method: "POST", path: "/analyze", text: "Analyse one ready document: `{ document_id, revision_of? }`. Returns 202 with a job id." },
+      { method: "POST", path: "/analyze", text: "Analyse one ready document: `{ document_id, focus?, revision_of? }` (no focus = the standard analysis). Returns 202 with a job id." },
       { method: "POST", path: "/compare", text: "Compare 2–5 ready documents: `{ document_ids, focus?, revision_of? }`. Returns 202 with a job id." },
       { method: "GET", path: "/jobs/{id}", text: "Job status and progress (queued, running, succeeded, failed). On success, `review_id` points to the result." },
       { method: "GET", path: "/jobs", params: "limit=1–100", text: "Your recent jobs." },

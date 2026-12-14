@@ -43,7 +43,7 @@ const FLOWS = {
     heading: <>From long document to <span className="text-gradient font-light">reviewed summary</span>.</>,
     steps: [
       { icon: FileSearch, title: "Choose a Document", text: "Pick a workspace document, or upload a file just for analysis: it is read but not indexed, and deleted automatically after 7 days." },
-      { icon: BookOpenCheck, title: "Read in Full", text: "The whole text is read with page markers. Very long documents are first condensed section by section so nothing is skipped." },
+      { icon: BookOpenCheck, title: "Read in Full", text: "The whole text is read with page markers. Very long documents are first condensed section by section so nothing is skipped. Optionally add a focus, such as payment terms." },
       { icon: ListChecks, title: "Structured Analysis", text: "You get a summary, key points, people and organisations, dates and figures, obligations, risks and open questions, with page references." },
       { icon: ClipboardCheck, title: "Human Review", text: "Approve it, reject it, or request changes: the AI produces a revised version using your notes." },
       { icon: FileDown, title: "Report", text: "Approved analyses download as PDF or Word reports." },

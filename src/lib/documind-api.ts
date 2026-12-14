@@ -158,8 +158,11 @@ export const api = {
   deleteDocument: (id: string) => request<void>(`/documents/${id}`, { method: "DELETE" }),
   reprocessDocument: (id: string) => request<{ job_id: string }>(`/documents/${id}/reprocess`, { method: "POST" }),
   getJob: (id: string) => request<Job>(`/jobs/${id}`),
-  analyze: (documentId: string, revisionOf?: string) =>
-    request<{ job_id: string }>("/analyze", { method: "POST", ...json({ document_id: documentId, revision_of: revisionOf ?? null }) }),
+  analyze: (documentId: string, focus?: string, revisionOf?: string) =>
+    request<{ job_id: string }>("/analyze", {
+      method: "POST",
+      ...json({ document_id: documentId, focus: focus?.trim() || null, revision_of: revisionOf ?? null }),
+    }),
   compare: (documentIds: string[], focus?: string, revisionOf?: string) =>
     request<{ job_id: string }>("/compare", {
       method: "POST",
