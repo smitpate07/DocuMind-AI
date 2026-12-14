@@ -1,9 +1,7 @@
-import { Link, useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import type { User } from "@supabase/supabase-js";
 import { BarChart3, KeyRound, LayoutDashboard, LogOut, Moon, Sun } from "lucide-react";
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -16,7 +14,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import type { ThemeChoice } from "@/lib/theme";
 import { AiKeyDialog } from "@/components/workspace/AiKeyDialog";
-import { clearAiKeys, keyHint, useAiKeys } from "@/lib/ai-keys";
+import { keyHint, useAiKeys } from "@/lib/ai-keys";
+import { useSignOut } from "@/lib/sign-out";
 
 function displayName(user: User) {
   const username = user.user_metadata?.["username"] as string | undefined;
@@ -37,29 +36,23 @@ const THEMES: { value: ThemeChoice; label: string; icon: typeof Sun }[] = [
 /**
  * Avatar button with the account menu. Pass `theme` to show the Light/Dark switch (workspace only;
  * the rest of the site is dark by design). Pass `showWorkspaceLink` on pages outside the workspace.
+ * Pass `onManageAiKey` where the page already owns an AI key dialog (the workspace), so only one ever opens.
  */
 export function ProfileMenu({
   user,
   theme,
   showWorkspaceLink = false,
+  onManageAiKey,
 }: {
   user: User;
   theme?: { choice: ThemeChoice; choose: (choice: ThemeChoice) => void };
   showWorkspaceLink?: boolean;
+  onManageAiKey?: () => void;
 }) {
-  const queryClient = useQueryClient();
-  const navigate = useNavigate();
   const name = displayName(user);
   const aiKeys = useAiKeys();
   const [keyDialog, setKeyDialog] = useState(false);
-
-  async function signOut() {
-    clearAiKeys(); // the AI key never outlives the session on this browser
-    await queryClient.cancelQueries();
-    queryClient.clear();
-    await supabase.auth.signOut();
-    navigate({ to: "/auth", replace: true });
-  }
+  const signOut = useSignOut();
 
   return (
     <>
@@ -88,7 +81,7 @@ export function ProfileMenu({
             <BarChart3 className="h-4 w-4" /> Usage
           </Link>
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => setKeyDialog(true)} className="cursor-pointer">
+        <DropdownMenuItem onSelect={() => (onManageAiKey ? onManageAiKey() : setKeyDialog(true))} className="cursor-pointer">
           <KeyRound className="h-4 w-4" />
           <span className="flex-1">AI provider & key</span>
           <span className="font-mono text-[10px] text-muted-foreground">
@@ -116,7 +109,7 @@ export function ProfileMenu({
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-    <AiKeyDialog open={keyDialog} onOpenChange={setKeyDialog} />
+    {!onManageAiKey && <AiKeyDialog open={keyDialog} onOpenChange={setKeyDialog} />}
     </>
   );
 }

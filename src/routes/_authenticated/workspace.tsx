@@ -369,7 +369,7 @@ function Workspace() {
           <span className={`h-1.5 w-1.5 rounded-full ${connected ? "bg-primary" : documents.isError ? "bg-destructive" : "bg-chart-5"}`} />
           {connected ? "AI engine connected · answers cite their sources" : documents.isError ? "AI engine unreachable" : "Connecting to the AI engine…"}
         </div>
-        <div className="flex items-center gap-4"><Link to="/welcome" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"><ArrowLeft className="h-3.5 w-3.5" /> <span className="max-sm:hidden">Back to</span> Welcome</Link>{user && <ProfileMenu user={user} theme={theme} />}</div>
+        <div className="flex items-center gap-4"><Link to="/welcome" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"><ArrowLeft className="h-3.5 w-3.5" /> <span className="max-sm:hidden">Back to</span> Welcome</Link>{user && <ProfileMenu user={user} theme={theme} onManageAiKey={() => setKeyDialog({ open: true })} />}</div>
       </header>
 
       <div className="relative z-10 flex shrink-0 gap-2 px-3 pt-3 sm:px-4 lg:hidden" role="tablist" aria-label="Workspace panels">

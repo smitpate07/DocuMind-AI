@@ -2,7 +2,7 @@
 // browser ("Remember on this device" -> until removed or sign-out; otherwise until the browser closes).
 // The DocuMind server never stores it.
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, ExternalLink, Eye, EyeOff, KeyRound, Loader2, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
+import { Check, CheckCircle2, ExternalLink, Eye, EyeOff, KeyRound, Loader2, LogOut, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
@@ -17,8 +17,11 @@ import {
   type AiProvider,
 } from "@/lib/ai-keys";
 import { api } from "@/lib/documind-api";
+import { useSignOut } from "@/lib/sign-out";
 
-type Step = "edit" | "reindex";
+// edit: the form · reindex: offer to re-index after a provider switch
+// saved: a key was replaced (stay or sign out) · removed: the key was deleted (add a new one or sign out)
+type Step = "edit" | "reindex" | "saved" | "removed";
 
 function SecretInput({ value, onChange, label, placeholder }: { value: string; onChange: (v: string) => void; label: string; placeholder: string }) {
   const [shown, setShown] = useState(false);
@@ -67,6 +70,9 @@ export function AiKeyDialog({
   const [error, setError] = useState<string | null>(null);
   const [step, setStep] = useState<Step>("edit");
   const [reindexCount, setReindexCount] = useState(0);
+  const [replaced, setReplaced] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const signOut = useSignOut();
 
   // Fresh form each time it opens (keys are never pre-filled into inputs; only a hint is shown).
   useEffect(() => {
@@ -78,6 +84,7 @@ export function AiKeyDialog({
     setRemember(keys ? isRemembered() : true);
     setError(null);
     setStep("edit");
+    setReplaced(false);
   }, [open]);
 
   const meta = PROVIDERS.find((p) => p.id === provider)!;
@@ -93,16 +100,22 @@ export function AiKeyDialog({
     };
     if (!candidate.apiKey) return setError(`Paste your ${meta.keyLabel}.`);
     if (provider === "groq" && !candidate.hfToken) return setError("Paste your Hugging Face token as well.");
+    // A new key replacing an earlier one (or one just removed) gets the "stay or sign out" choice;
+    // the very first key on this browser just closes the dialog.
+    const isReplacement = !!current || step === "removed" || replaced;
     setBusy(true);
     setError(null);
     try {
       await api.checkAiKey(candidate); // one small test call; the server doesn't keep the key
       saveAiKeys(candidate, remember);
+      setReplaced(isReplacement);
       queryClient.invalidateQueries({ queryKey: ["documents"] });
       const status = await api.aiKeyStatus().catch(() => null);
       if (status && status.reindex_needed > 0) {
         setReindexCount(status.reindex_needed);
         setStep("reindex");
+      } else if (isReplacement) {
+        setStep("saved");
       } else {
         onOpenChange(false);
       }
@@ -113,13 +126,18 @@ export function AiKeyDialog({
     }
   }
 
+  function afterReindexStep() {
+    if (replaced) setStep("saved");
+    else onOpenChange(false);
+  }
+
   async function reindex() {
     setBusy(true);
     setError(null);
     try {
       await api.reindexDocuments();
       queryClient.invalidateQueries({ queryKey: ["documents"] });
-      onOpenChange(false);
+      afterReindexStep();
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -131,8 +149,43 @@ export function AiKeyDialog({
     clearAiKeys();
     setApiKey("");
     setHfToken("");
-    if (!required) onOpenChange(false);
+    setError(null);
+    setReplaced(true);
+    setStep("removed");
   }
+
+  async function leave() {
+    setSigningOut(true);
+    try {
+      await signOut();
+      onOpenChange(false);
+    } catch (err) {
+      setError((err as Error).message);
+      setSigningOut(false);
+    }
+  }
+
+  const signOutButton = (label = "Sign out") => (
+    <button type="button" onClick={leave} disabled={signingOut} className="inline-flex items-center gap-1.5 rounded-full border border-destructive/40 px-4 py-2 text-xs text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-50">
+      {signingOut ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LogOut className="h-3.5 w-3.5" />} {label}
+    </button>
+  );
+  const secondaryButton = "rounded-full border border-border px-4 py-2 text-xs text-muted-foreground hover:text-foreground";
+  const primaryButton = "glow-border inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-4 py-2 text-xs transition-colors hover:bg-primary/25 disabled:opacity-50";
+  const errorBox = error && <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-[11px] text-destructive">{error}</p>;
+
+  const titles: Record<Step, string> = {
+    edit: "Your AI provider & API key",
+    reindex: "Re-index your documents",
+    saved: "New key saved",
+    removed: "Key removed",
+  };
+  const descriptions: Record<Step, string> = {
+    edit: "DocuMind runs on your own AI account. Choose a provider and paste your key to get started.",
+    reindex: `${reindexCount} document${reindexCount === 1 ? " was" : "s were"} indexed with a different AI provider. Re-index ${reindexCount === 1 ? "it" : "them"} so Ask AI can search ${reindexCount === 1 ? "it" : "them"} with your new key.`,
+    saved: `Your ${PROVIDERS.find((p) => p.id === current?.provider)?.name ?? "AI"} key (${keyHint(current?.apiKey)}) was checked and is now in use. Keep working, or sign out to end this session.`,
+    removed: "Your key was deleted from this browser. AI features stay off until you add a key. Add a new one now, or sign out.",
+  };
 
   return (
     <Dialog open={open} onOpenChange={(next) => (next || canClose) && onOpenChange(next)}>
@@ -143,16 +196,41 @@ export function AiKeyDialog({
       >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 font-display font-light">
-            <KeyRound className="h-4 w-4 text-primary" /> {step === "reindex" ? "Re-index your documents" : "Your AI provider & API key"}
+            {step === "saved" ? <CheckCircle2 className="h-4 w-4 text-primary" /> : step === "removed" ? <Trash2 className="h-4 w-4 text-destructive" /> : <KeyRound className="h-4 w-4 text-primary" />} {titles[step]}
           </DialogTitle>
-          <DialogDescription className="text-xs leading-relaxed">
-            {step === "reindex"
-              ? `${reindexCount} document${reindexCount === 1 ? " was" : "s were"} indexed with a different AI provider. Re-index ${reindexCount === 1 ? "it" : "them"} so Ask AI can search ${reindexCount === 1 ? "it" : "them"} with your new key.`
-              : "DocuMind runs on your own AI account. Choose a provider and paste your key to get started."}
-          </DialogDescription>
+          <DialogDescription className="text-xs leading-relaxed">{descriptions[step]}</DialogDescription>
         </DialogHeader>
 
-        {step === "edit" ? (
+        {step === "saved" && (
+          <div className="space-y-4">
+            {errorBox}
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {signOutButton()}
+              <button type="button" onClick={() => onOpenChange(false)} className={primaryButton}>
+                <Check className="h-3.5 w-3.5 text-primary" /> Keep working
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step === "removed" && (
+          <div className="space-y-4">
+            {errorBox}
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              {!required && (
+                <button type="button" onClick={() => onOpenChange(false)} className={secondaryButton}>
+                  Close
+                </button>
+              )}
+              {signOutButton()}
+              <button type="button" onClick={() => setStep("edit")} className={primaryButton}>
+                <KeyRound className="h-3.5 w-3.5 text-primary" /> Add a new key
+              </button>
+            </div>
+          </div>
+        )}
+
+        {step === "edit" && (
           <div className="space-y-4">
             {reason && <p className="rounded-xl border border-chart-5/30 bg-chart-5/10 px-3 py-2 text-[11px] text-chart-5">{reason}</p>}
 
@@ -203,30 +281,37 @@ export function AiKeyDialog({
               Your key stays in this browser. DocuMind uses it only while handling your request and never stores it on its servers.
             </p>
 
-            {error && <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-[11px] text-destructive">{error}</p>}
+            {errorBox}
 
             <div className="flex items-center justify-between gap-2">
               {current ? (
                 <button type="button" onClick={remove} className="inline-flex items-center gap-1 text-[11px] text-muted-foreground transition-colors hover:text-destructive">
                   <Trash2 className="h-3.5 w-3.5" /> Remove key from this browser
                 </button>
+              ) : required ? (
+                // No key and the dialog can't be closed: signing out is the way out.
+                <button type="button" onClick={leave} disabled={signingOut} className="inline-flex items-center gap-1 text-[11px] text-muted-foreground transition-colors hover:text-destructive disabled:opacity-50">
+                  {signingOut ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LogOut className="h-3.5 w-3.5" />} Sign out instead
+                </button>
               ) : (
                 <span />
               )}
-              <button type="button" onClick={save} disabled={busy} className="glow-border inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-4 py-2 text-xs transition-colors hover:bg-primary/25 disabled:opacity-50">
+              <button type="button" onClick={save} disabled={busy} className={primaryButton}>
                 {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" /> : <Check className="h-3.5 w-3.5 text-primary" />}
                 {busy ? "Checking key…" : "Check & save"}
               </button>
             </div>
           </div>
-        ) : (
+        )}
+
+        {step === "reindex" && (
           <div className="space-y-4">
-            {error && <p className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-[11px] text-destructive">{error}</p>}
+            {errorBox}
             <div className="flex items-center justify-end gap-2">
-              <button type="button" onClick={() => onOpenChange(false)} className="rounded-full border border-border px-4 py-2 text-xs text-muted-foreground hover:text-foreground">
+              <button type="button" onClick={afterReindexStep} className={secondaryButton}>
                 Later
               </button>
-              <button type="button" onClick={reindex} disabled={busy} className="glow-border inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-4 py-2 text-xs transition-colors hover:bg-primary/25 disabled:opacity-50">
+              <button type="button" onClick={reindex} disabled={busy} className={primaryButton}>
                 {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" /> : <RefreshCw className="h-3.5 w-3.5 text-primary" />}
                 Re-index {reindexCount} document{reindexCount === 1 ? "" : "s"}
               </button>
