@@ -1,0 +1,120 @@
+# Cloud-agnostic defaults. Cloud specifics live in a small per-environment override file
+# (see values-aws.example.yaml) - nothing in the templates is AWS-only.
+
+image:
+  repository: documind-backend
+  tag: ""            # defaults to .Chart.AppVersion
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}    # e.g. eks.amazonaws.com/role-arn (IRSA) or iam.gke.io/gcp-service-account
+
+# Non-secret settings -> ConfigMap -> env. Every key is an app setting (see app/core/config.py).
+config:
+  ENV: prod
+  LOG_LEVEL: INFO
+  AUTH_MODE: jwt
+  SUPABASE_URL: ""
+  CORS_ORIGINS: '["https://documind.example.com"]'
+  STORAGE_BACKEND: s3
+  STORAGE_BUCKET: ""
+  STORAGE_REGION: us-east-1
+  LLM_PROVIDER: gemini
+  LLM_MODEL: gemini-2.5-flash
+  EMBEDDING_PROVIDER: gemini
+  EMBEDDING_MODEL: gemini-embedding-001
+  EMBEDDING_DIMENSIONS: "768"
+  RERANKER: none
+
+# Secret env (DATABASE_URL, REDIS_URL, REDIS_PASSWORD, GEMINI_API_KEY, OPENAI_COMPATIBLE_API_KEY...).
+secrets:
+  # Name of the Kubernetes Secret holding them. Created by External Secrets below, or by you.
+  name: documind-secrets
+  externalSecrets:
+    enabled: false
+    refreshInterval: 1h
+    secretStoreRef:
+      kind: ClusterSecretStore
+      name: documind
+    # Each remote key is a JSON secret whose properties become env vars (AWS Secrets Manager,
+    # GCP Secret Manager, Azure Key Vault and Vault all work with External Secrets Operator).
+    remoteKeys: []
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile: { type: RuntimeDefault }
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities: { drop: ["ALL"] }
+
+api:
+  replicas: 2
+  port: 8000
+  resources:
+    requests: { cpu: 250m, memory: 384Mi }
+    limits: { memory: 1Gi }
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 65
+  pdb: { enabled: true, minAvailable: 1 }
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: true
+  className: ""      # traefik, nginx, alb, gce... whatever the cluster runs
+  annotations: {}
+  host: api.documind.example.com
+  tls:
+    enabled: false
+    secretName: documind-api-tls
+
+# One Deployment per Celery queue, scaled independently.
+workers:
+  ingest:
+    queue: ingest
+    concurrency: 2
+    replicas: 1
+    resources:
+      requests: { cpu: 500m, memory: 768Mi }
+      limits: { memory: 2Gi }
+    autoscaling: { minReplicas: 1, maxReplicas: 10, targetQueueLength: 5 }
+  llm:
+    queue: llm
+    concurrency: 4   # I/O-bound (waits on the model API)
+    replicas: 1
+    resources:
+      requests: { cpu: 250m, memory: 512Mi }
+      limits: { memory: 1536Mi }
+    autoscaling: { minReplicas: 1, maxReplicas: 6, targetQueueLength: 4 }
+
+workerAutoscaling:
+  # keda: scale on Redis queue depth (needs KEDA installed). hpa: scale on CPU. none: fixed replicas.
+  mode: keda
+  cpuTargetPercent: 70
+  keda:
+    redisAddress: ""          # host:port of Redis (no scheme)
+    enableTLS: "false"
+    passwordSecretKey: REDIS_PASSWORD   # key in secrets.name; leave empty when Redis has no password
+    pollingInterval: 15
+    cooldownPeriod: 300
+
+workerTerminationGracePeriodSeconds: 600
+
+migrations:
+  enabled: true
+  backoffLimit: 3

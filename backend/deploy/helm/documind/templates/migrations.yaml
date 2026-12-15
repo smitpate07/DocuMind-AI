@@ -1,0 +1,33 @@
+{{- if .Values.migrations.enabled }}
+# Runs `alembic upgrade head` after first install and before every upgrade (so new code never meets an
+# old schema). Concurrent runs are serialised by an advisory lock in alembic/env.py.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "documind.fullname" . }}-migrate
+  labels: {{- include "documind.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: post-install,pre-upgrade
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: {{ .Values.migrations.backoffLimit }}
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels: {{- include "documind.selector" (dict "root" . "component" "migrate") | nindent 8 }}
+    spec:
+      restartPolicy: Never
+      serviceAccountName: {{ include "documind.serviceAccountName" . }}
+      securityContext: {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: migrate
+          image: {{ include "documind.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["alembic", "upgrade", "head"]
+          {{- include "documind.envFrom" . | nindent 10 }}
+          securityContext: {{- toYaml .Values.securityContext | nindent 12 }}
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 512Mi }
+{{- end }}
