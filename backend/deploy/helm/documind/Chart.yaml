@@ -1,6 +1,0 @@
-apiVersion: v2
-name: documind
-description: DocuMind AI backend - FastAPI API + Celery workers. Runs on any conformant Kubernetes.
-type: application
-version: 0.1.0
-appVersion: "0.1.0"

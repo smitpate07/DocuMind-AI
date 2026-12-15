@@ -25,7 +25,6 @@ VENV_BIN     := $(if $(filter Windows_NT,$(OS)),.venv/Scripts,.venv/bin)
 WORKER_POOL  ?= $(if $(filter Windows_NT,$(OS)),solo,prefork)
 API_PORT     ?= 8000
 TF_DIR       := $(BACKEND)/deploy/terraform/envs/$(ENV)
-CHART        := $(BACKEND)/deploy/helm/documind
 ECS_SCRIPTS  := $(BACKEND)/deploy/ecs
 # Lazily evaluated (only when a deploy target uses them), so local targets never need terraform/aws.
 IMAGE_TAG    ?= $(shell git rev-parse --short=12 HEAD)
@@ -176,8 +175,8 @@ clean: ## Delete local uploads/logs (backend/.data) and caches
 	find $(BACKEND) -name __pycache__ -type d -prune -exec rm -rf {} +
 
 ##@ Deployment: validation (no AWS changes)
-.PHONY: validate tf-fmt tf-validate helm-lint
-validate: tf-fmt tf-validate helm-lint ## Check Terraform formatting/validity and the Helm chart
+.PHONY: validate tf-fmt tf-validate
+validate: tf-fmt tf-validate ## Check Terraform formatting and validity
 
 tf-fmt: ## terraform fmt -check
 	$(call need,terraform)
@@ -187,11 +186,6 @@ tf-validate: ## terraform init (no backend) + validate
 	$(call need,terraform)
 	terraform -chdir=$(TF_DIR) init -backend=false -input=false >/dev/null
 	terraform -chdir=$(TF_DIR) validate
-
-helm-lint: ## helm lint the Kubernetes chart (kept for other clouds; AWS runs on ECS)
-	$(call need,helm)
-	helm lint $(CHART) -f $(CHART)/values-aws.example.yaml
-	helm template documind $(CHART) -f $(CHART)/values-aws.example.yaml >/dev/null && echo "helm template OK"
 
 ##@ Deployment: infrastructure (Terraform, ENV=$(ENV))
 .PHONY: tf-init tf-plan tf-apply tf-output tf-destroy
