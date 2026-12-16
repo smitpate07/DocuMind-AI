@@ -5,15 +5,16 @@ terraform {
     random = { source = "hashicorp/random", version = "~> 3.6" }
   }
 
-  # Remote state (create the bucket once, then uncomment). State contains generated DB/Redis passwords,
-  # so the bucket must be private and encrypted.
-  # backend "s3" {
-  #   bucket       = "YOUR-TF-STATE-BUCKET"
-  #   key          = "documind/dev/terraform.tfstate"
-  #   region       = "us-east-1"
-  #   encrypt      = true
-  #   use_lockfile = true
-  # }
+  # Remote state in S3 (private, versioned bucket; the state holds generated DB/Redis passwords).
+  # Locking uses an S3 lock file (use_lockfile), so no DynamoDB table is needed.
+  # The bucket name lives in backend.hcl (gitignored, copy backend.hcl.example) so the account ID stays out of git;
+  # `make tf-init` passes it in.
+  backend "s3" {
+    key          = "documind/dev/terraform.tfstate"
+    region       = "us-east-2"
+    encrypt      = true
+    use_lockfile = true
+  }
 }
 
 provider "aws" {

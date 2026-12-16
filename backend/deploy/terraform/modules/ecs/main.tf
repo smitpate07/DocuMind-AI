@@ -454,9 +454,11 @@ resource "aws_appautoscaling_policy" "worker_backlog" {
         }
       }
       metrics {
-        id          = "backlog"
-        label       = "Backlog per worker"
-        expression  = "queue / MAX([tasks, 1])"
+        id    = "backlog"
+        label = "Backlog per worker"
+        # CloudWatch can't MAX a time series with a scalar; the services keep >= 1 task (min capacity), and a
+        # divide-by-zero just yields no datapoint (no scaling) instead of an error.
+        expression  = "queue / tasks"
         return_data = true
       }
     }

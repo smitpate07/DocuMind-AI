@@ -1,6 +1,6 @@
 variable "region" {
   type    = string
-  default = "us-east-1"
+  default = "us-east-2"
 }
 
 variable "environment" {
@@ -36,6 +36,12 @@ variable "db_storage_gb" {
 variable "db_multi_az" {
   type    = bool
   default = false
+}
+
+variable "db_backup_retention_days" {
+  description = "Days of automatic RDS backups (0-35). The AWS Free plan only allows a short period: use 1 there."
+  type        = number
+  default     = 7
 }
 
 variable "redis_engine" {

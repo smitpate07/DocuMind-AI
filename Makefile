@@ -189,9 +189,10 @@ tf-validate: ## terraform init (no backend) + validate
 
 ##@ Deployment: infrastructure (Terraform, ENV=$(ENV))
 .PHONY: tf-init tf-plan tf-apply tf-output tf-destroy
-tf-init: ## terraform init for the environment
+tf-init: ## terraform init for the environment (state bucket name from envs/<env>/backend.hcl)
 	$(call need,terraform)
-	terraform -chdir=$(TF_DIR) init
+	@test -f $(TF_DIR)/backend.hcl || { echo "Missing $(TF_DIR)/backend.hcl - copy backend.hcl.example and set the bucket."; exit 1; }
+	terraform -chdir=$(TF_DIR) init -backend-config=backend.hcl
 
 tf-plan: ## Show planned infrastructure changes
 	$(call need,terraform)

@@ -18,23 +18,24 @@ module "network" {
 }
 
 module "data" {
-  source                = "../../modules/data"
-  name                  = local.name
-  environment           = var.environment
-  vpc_id                = module.network.vpc_id
-  vpc_cidr              = module.network.vpc_cidr
-  private_subnet_ids    = module.network.private_subnet_ids
-  database_subnet_group = module.network.database_subnet_group
-  postgres_version      = var.postgres_version
-  db_instance_class     = var.db_instance_class
-  db_storage_gb         = var.db_storage_gb
-  db_multi_az           = var.db_multi_az
-  redis_engine          = var.redis_engine
-  redis_engine_version  = var.redis_engine_version
-  redis_node_type       = var.redis_node_type
-  redis_replicas        = var.redis_replicas
-  deletion_protection   = var.deletion_protection
-  tags                  = local.tags
+  source                   = "../../modules/data"
+  name                     = local.name
+  environment              = var.environment
+  vpc_id                   = module.network.vpc_id
+  vpc_cidr                 = module.network.vpc_cidr
+  private_subnet_ids       = module.network.private_subnet_ids
+  database_subnet_group    = module.network.database_subnet_group
+  postgres_version         = var.postgres_version
+  db_instance_class        = var.db_instance_class
+  db_storage_gb            = var.db_storage_gb
+  db_multi_az              = var.db_multi_az
+  db_backup_retention_days = var.db_backup_retention_days
+  redis_engine             = var.redis_engine
+  redis_engine_version     = var.redis_engine_version
+  redis_node_type          = var.redis_node_type
+  redis_replicas           = var.redis_replicas
+  deletion_protection      = var.deletion_protection
+  tags                     = local.tags
 }
 
 resource "aws_ecr_repository" "backend" {

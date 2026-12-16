@@ -28,7 +28,6 @@ FastAPI (stateless, scales on CPU) ──► Postgres + pgvector     documents, 
 - The app needs only a Postgres URL, a Redis URL, an S3-compatible bucket and an OIDC issuer.
 - AWS (RDS, ElastiCache, S3, IAM task roles), GCP (Cloud SQL, Memorystore, GCS interop, Workload Identity) and Azure (Azure Database for PostgreSQL, Azure Cache for Redis, an S3 gateway) all provide these.
 - On AWS it runs on **ECS Fargate** (`deploy/terraform`, `deploy/ecs`). That part is AWS-specific.
-- For other clouds, the **Helm chart** in `deploy/helm` runs the same image on any Kubernetes. It uses only portable add-ons: KEDA, External Secrets and any ingress controller.
 
 **Retrieval:**
 
@@ -78,6 +77,35 @@ Tests run against the compose Postgres and Redis. They create and drop a separat
 .venv/Scripts/ruff check .
 ```
 
+## Users' own AI keys (never stored)
+
+Each user brings their own key. Supported providers:
+
+| Provider | Answers and summaries | Indexing and search (embeddings, 768-dim) |
+|---|---|---|
+| **Gemini** | Gemini 2.5 Flash | `gemini-embedding-001` |
+| **OpenAI** | GPT-4.1 mini | `text-embedding-3-small` |
+| **Groq** | Llama 3.3 70B | `BAAI/bge-base-en-v1.5` via **Hugging Face** (needs an HF token too) |
+
+**How keys are handled:**
+
+- **Kept in the browser only.** The website keeps the key in `localStorage` if "Remember on this device" is ticked, otherwise in `sessionStorage`. It is removed on sign-out.
+- **Sent per request.** The key travels with each AI request in the `X-AI-Provider`, `X-AI-Key` and `X-HF-Token` headers. The API uses it in memory for that request only.
+- **Background jobs** (indexing, summaries, comparisons) carry the key **encrypted** with `JOB_KEY_SECRET`. The worker decrypts it in memory, and it expires after `JOB_KEY_TTL_SECONDS` (24 h).
+- **Redis** runs memory-only, so job messages are never written to disk. Logs and monitoring show `****` instead of the key.
+- **Never stored:** no database table, file or log line ever holds a key. A test searches every text column of every table and the captured logs to prove it.
+- **Checked before saving.** `POST /api/ai-keys/check` makes one small call to the provider.
+
+**Responses when a key is missing or rejected:**
+
+- Missing key: **428** with `code: ai_key_required`.
+- Key refused by the provider: **400** with `code: ai_key_rejected`.
+- Either way, the website opens the key dialog.
+
+**Switching provider:** every document records the embedding model that indexed it, and search only uses documents that match the current key's model. After a switch, the dialog offers to re-index the rest (`POST /api/documents/reindex`).
+
+**Platform mode:** `AI_KEYS_MODE=platform` turns all of this off and uses the server's own `LLM_*` and `EMBEDDING_*` settings for everyone. Tests use this mode, with fake models.
+
 ## Local and cloud profiles
 
 One setting, `DOCUMIND_PROFILE`, chooses which settings file the backend reads:
@@ -110,7 +138,7 @@ All endpoints are under `/api` and need `Authorization: Bearer <Supabase access 
 | Jobs | `GET /jobs`, `GET /jobs/{id}` |
 | Chat | `POST /chat`, `POST /chat/stream` (SSE events: `meta`, `token`, `done`, `error`) |
 | Conversations | `GET /conversations`, `GET/PUT/DELETE /conversations/{id}` |
-| Analysis | `POST /analyze` `{document_id, revision_of?}` (202), `POST /compare` `{document_ids[2..5], focus?, revision_of?}` (202) |
+| Analysis | `POST /analyze` `{document_id, focus?, revision_of?}` (202), `POST /compare` `{document_ids[2..5], focus?, revision_of?}` (202) |
 | Reviews | `GET /reviews?status=`, `GET/PUT/DELETE /reviews/{id}`. `PUT` takes `status` (approved, rejected or changes_requested), `reviewer_notes` and `content` |
 | Reports | `GET /reports`, `GET /reports/{id}/download?format=pdf\|docx` (approved reviews only) |
 | Instructions | `GET /instructions`, `PUT /instructions/{chat\|analysis\|compare}` (your own preferences, added to the built-in rules) |
@@ -126,7 +154,7 @@ The health endpoints are outside `/api`:
 **What Terraform creates:**
 - **Network:** a VPC across 2 availability zones, with public, private and database subnets and one NAT gateway.
 - **ECS Fargate cluster** with three services: the API (2–10 tasks) and two Celery workers (`ingest` and `llm`). There are no servers to manage.
-- **Application Load Balancer.** With a domain, it gets a free AWS (ACM) certificate and an HTTPS DNS record, and HTTP redirects to HTTPS.
+- **CloudFront + private Application Load Balancer.** CloudFront gives the API a free HTTPS address (`https://xxxx.cloudfront.net`), so no domain, certificate or DNS setup is needed. It reaches the load balancer through a VPC origin, so the load balancer has no public address. Nothing is cached.
 - **Data:** RDS PostgreSQL 16 (pgvector), ElastiCache Valkey (TLS and password), and a private, encrypted S3 bucket.
 - **Registry and secrets:** an ECR repository, plus two Secrets Manager entries that are passed into the tasks.
 - **Logs and IAM:** CloudWatch logs, IAM task roles (no stored keys), and an optional GitHub deploy role (OIDC).
@@ -135,6 +163,7 @@ The health endpoints are outside `/api`:
 - Fargate tasks: about $90
 - RDS t4g.medium: about $50
 - Load balancer: about $20
+- CloudFront: about $1–5 at low traffic (pay per request and GB)
 - NAT gateway: about $35
 - ElastiCache t4g.small: about $25
 
@@ -142,7 +171,6 @@ The health endpoints are outside `/api`:
 
 1. **Before the first run:** configure the remote state backend in `deploy/terraform/envs/dev/versions.tf`, because the state file holds generated passwords. Then copy `terraform.tfvars.example` to `terraform.tfvars` and set:
    - `supabase_url` and `cors_origins` (your Lovable URL)
-   - `api_domain` and `route53_zone_id` for HTTPS. Browsers block an HTTPS site calling an HTTP API, so set these before you connect the Lovable site.
 2. **Infrastructure:**
    ```bash
    make tf-init
@@ -158,7 +186,7 @@ The health endpoints are outside `/api`:
    4. waits until they're healthy (ECS rolls back automatically if they aren't)
 
    The `backend-deploy` GitHub workflow does the same through OIDC.
-5. **Frontend:** set `VITE_DOCUMIND_API_URL` in Lovable to `make tf-output` → `api_url`.
+5. **Frontend:** set `VITE_DOCUMIND_API_URL` in Lovable to `make tf-output` → `api_url` (the `https://….cloudfront.net` address). A new distribution takes a few minutes to go live.
 
 **Day to day:**
 - `make status`

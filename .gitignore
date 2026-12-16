@@ -37,3 +37,4 @@ supabase/
 .env
 docs
 backend/tests/
+backend/deploy/terraform/envs/dev/.terraform.lock.hcl

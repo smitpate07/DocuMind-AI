@@ -41,7 +41,7 @@ resource "aws_db_instance" "postgres" {
   db_subnet_group_name         = var.database_subnet_group
   vpc_security_group_ids       = [aws_security_group.db.id]
   multi_az                     = var.db_multi_az
-  backup_retention_period      = 7
+  backup_retention_period      = var.db_backup_retention_days
   deletion_protection          = var.deletion_protection
   skip_final_snapshot          = !var.deletion_protection
   final_snapshot_identifier    = var.deletion_protection ? "${var.name}-final" : null
@@ -212,6 +212,7 @@ variable "postgres_version" { type = string }
 variable "db_instance_class" { type = string }
 variable "db_storage_gb" { type = number }
 variable "db_multi_az" { type = bool }
+variable "db_backup_retention_days" { type = number }
 variable "redis_engine" { type = string }
 variable "redis_engine_version" { type = string }
 variable "redis_node_type" { type = string }
