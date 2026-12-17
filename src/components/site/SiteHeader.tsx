@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Compass } from "lucide-react";
+import { Compass, Play } from "lucide-react";
 import { LogoMark } from "./Logo";
 import { useSignedInUser } from "@/hooks/use-signed-in-user";
 import { ProfileMenu } from "./ProfileMenu";
@@ -21,6 +21,12 @@ export function SiteHeader({ showBrand = true }: { showBrand?: boolean }) {
         <span />
       )}
       <div className="flex items-center gap-3">
+        <Link
+          to="/demo"
+          className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-medium tracking-wide text-foreground transition-colors hover:bg-primary/20 sm:px-4"
+        >
+          <Play className="h-3 w-3 text-primary" /> Try demo
+        </Link>
         <Link
           to="/workspace"
           className="hidden rounded-full border border-border px-4 py-1.5 text-xs font-medium tracking-wide text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground sm:inline-flex"

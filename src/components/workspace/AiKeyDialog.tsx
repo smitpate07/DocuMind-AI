@@ -2,7 +2,8 @@
 // browser ("Remember on this device" -> until removed or sign-out; otherwise until the browser closes).
 // The DocuMind server never stores it.
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, CheckCircle2, ExternalLink, Eye, EyeOff, KeyRound, Loader2, LogOut, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ArrowRight, Check, CheckCircle2, ExternalLink, Eye, EyeOff, KeyRound, Loader2, LogOut, RefreshCw, ShieldCheck, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
@@ -200,6 +201,17 @@ export function AiKeyDialog({
           </DialogTitle>
           <DialogDescription className="text-xs leading-relaxed">{descriptions[step]}</DialogDescription>
         </DialogHeader>
+
+        {step === "edit" && !current && (
+          <Link
+            to="/demo"
+            onClick={() => onOpenChange(false)}
+            className="flex items-center justify-between gap-2 rounded-xl border border-primary/25 bg-primary/5 px-3 py-2 text-xs transition-colors hover:border-primary/50 hover:bg-primary/10"
+          >
+            <span><span className="font-medium">No key yet?</span> <span className="text-muted-foreground">Explore the demo with sample documents, free.</span></span>
+            <ArrowRight className="h-3.5 w-3.5 shrink-0 text-primary" />
+          </Link>
+        )}
 
         {step === "saved" && (
           <div className="space-y-4">

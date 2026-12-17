@@ -2,7 +2,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, FolderOpen, Library, Loader2, Pencil, Search, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { api, type Conversation } from "@/lib/documind-api";
+import { useApi } from "@/lib/api-client";
+import type { Conversation } from "@/lib/documind-api";
 
 const GROUPS = ["Today", "Yesterday", "Previous 7 days", "Older"] as const;
 
@@ -34,6 +35,7 @@ export function ChatHistory({
   onDeleted: (id: string) => void;
 }) {
   const queryClient = useQueryClient();
+  const api = useApi();
   const [search, setSearch] = useState("");
   const [debounced, setDebounced] = useState("");
   const [renaming, setRenaming] = useState<{ id: string; title: string } | null>(null);

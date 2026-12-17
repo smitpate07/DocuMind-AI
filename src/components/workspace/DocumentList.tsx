@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   Check,
   ChevronRight,
+  ExternalLink,
   FileText,
   FolderMinus,
   FolderOpen,
@@ -37,7 +38,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { api, type ApiDocument, type Collection } from "@/lib/documind-api";
+import { useApi } from "@/lib/api-client";
+import type { ApiDocument, Collection } from "@/lib/documind-api";
 
 function formatSize(bytes: number) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
@@ -64,6 +66,9 @@ export function DocumentList({
   onNotice: (message: string | null) => void;
 }) {
   const queryClient = useQueryClient();
+  const api = useApi();
+  // Demo only: link each sample document to its text so visitors can check the answers against it.
+  const sampleUrl = (id: string) => api.demo?.sampleUrl(id) ?? null;
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<Collection | null>(null);
@@ -153,6 +158,16 @@ export function DocumentList({
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onSelect={() => removeFrom.mutate({ collectionId: inCollection.id, doc })} className="cursor-pointer">
                     <FolderMinus className="h-4 w-4" /> <span className="truncate">Remove from “{inCollection.name}”</span>
+                  </DropdownMenuItem>
+                </>
+              )}
+              {sampleUrl(doc.id) && (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild className="cursor-pointer">
+                    <a href={sampleUrl(doc.id)!} target="_blank" rel="noreferrer">
+                      <ExternalLink className="h-4 w-4" /> View sample text
+                    </a>
                   </DropdownMenuItem>
                 </>
               )}

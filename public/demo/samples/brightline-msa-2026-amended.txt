@@ -1,0 +1,80 @@
+AMENDED AND RESTATED MASTER SERVICES AGREEMENT
+
+Agreement No. BCS-HL-2025-014-A
+Version 2.0 — signed 20 November 2026
+
+This sample document is fictional. It was written for the DocuMind AI demo. Any resemblance to real companies or people is coincidental.
+
+PARTIES
+
+(1) Brightline Cloud Services Inc., a Delaware corporation with offices at 400 Harbour Street, Boston, MA ("Brightline" or the "Vendor").
+(2) Halcyon Logistics Ltd, a company registered in England and Wales with offices at 12 Canal Wharf, Leeds ("Halcyon" or the "Customer").
+
+This Agreement amends and restates in full the Master Services Agreement No. BCS-HL-2025-014 dated 14 February 2025.
+
+1. SERVICES
+
+1.1 Brightline will provide the Customer with its hosted shipment-tracking platform, related APIs, route-forecasting module and premium support (the "Services") as described in Schedule A.
+1.2 Premium support is available 24 hours a day, 7 days a week. Priority 1 incidents receive a first response within 30 minutes.
+
+2. TERM AND RENEWAL
+
+2.1 This Agreement starts on 1 January 2027 (the "Restatement Date") and continues for an initial term of 36 months.
+2.2 After the initial term, the Agreement renews automatically for successive 12-month periods unless either party gives written notice of non-renewal at least 60 days before the end of the current term.
+
+3. FEES AND PAYMENT
+
+3.1 The Customer will pay a fixed fee of USD 16,900 per month for the Services.
+3.2 Brightline may increase fees once per year on each anniversary of the Restatement Date. Any increase is limited to the lower of 3% or the change in the UK Consumer Prices Index over the previous 12 months.
+3.3 Invoices are issued monthly in advance and are payable within 30 days of the invoice date.
+3.4 Late payments accrue interest at 1% per month on the overdue amount until paid.
+
+4. SERVICE LEVELS
+
+4.1 Brightline will make the platform available at least 99.9% of the time in each calendar month, excluding scheduled maintenance announced 10 business days in advance and performed outside 06:00–22:00 UK time.
+4.2 If availability falls below 99.9%, the Customer is entitled to a service credit of 5% of that month's fee for each full 0.1% below the target, up to a maximum of 30% of the monthly fee.
+4.3 If availability falls below 99% in any two months within a rolling six-month period, the Customer may terminate under clause 9.3.
+
+5. CUSTOMER DATA
+
+5.1 Customer Data remains the property of the Customer. Brightline processes Customer Data only to provide the Services and on the Customer's documented instructions.
+5.2 Customer Data is stored and processed in Brightline's EU data centre in Frankfurt, Germany, with encrypted backups in Dublin, Ireland. Brightline will not move Customer Data outside the EU without the Customer's prior written consent.
+5.3 Brightline will notify the Customer of any new sub-processor at least 45 days before it begins processing Customer Data. The Customer may object on reasonable data-protection grounds within that period, in which case the parties will discuss the objection in good faith.
+5.4 Brightline will notify the Customer of any personal data breach affecting Customer Data within 24 hours of becoming aware of it, and will provide a full written incident report within 48 hours.
+5.5 Brightline will provide its current SOC 2 Type II report each year and will complete the Customer's annual security questionnaire.
+5.6 Brightline will not use Customer Data, including any content derived from it, to train or improve machine-learning or artificial-intelligence models.
+
+6. CONFIDENTIALITY
+
+6.1 Each party will keep the other party's Confidential Information secret and use it only to perform this Agreement. These obligations survive for 5 years after termination.
+
+7. INTELLECTUAL PROPERTY
+
+7.1 Brightline retains all rights in the platform and its underlying technology. The Customer receives a non-exclusive, non-transferable right to use the Services during the term.
+7.2 Brightline may use aggregated, anonymised usage statistics to improve its services, provided they cannot identify the Customer or any individual.
+
+8. LIABILITY
+
+8.1 Neither party excludes liability for death or personal injury caused by negligence, or for fraud.
+8.2 Subject to clauses 8.1 and 8.3, each party's total liability under this Agreement in any 12-month period is limited to the total fees paid or payable in the 18 months before the event giving rise to the claim.
+8.3 Brightline's liability for breach of clause 5 (Customer Data) caused by its gross negligence or wilful misconduct is not limited by clause 8.2.
+8.4 Neither party is liable for loss of profits, revenue or goodwill, or for indirect or consequential loss.
+
+9. TERMINATION
+
+9.1 Either party may terminate this Agreement with immediate effect by written notice if the other party commits a material breach and fails to remedy it within 30 days of being notified.
+9.2 The Customer may terminate this Agreement for convenience by giving 90 days' written notice. If the Customer does so during the initial term, it will pay an early termination fee equal to 2 months of fees.
+9.3 The Customer may terminate without an early termination fee in the circumstances described in clause 4.3.
+
+10. EXIT AND DATA RETURN
+
+10.1 Within 30 days after termination, Brightline will make all Customer Data available for export in CSV, JSON or Parquet format, and will provide up to 20 hours of migration assistance at no extra cost.
+10.2 Brightline will delete all Customer Data, including backups, within 30 days after the export period ends and will give the Customer a written certificate of deletion.
+
+11. GENERAL
+
+11.1 This Agreement is governed by the laws of England and Wales. The courts of England have exclusive jurisdiction.
+11.2 Notices must be in writing and sent to the addresses above or to legal@brightline.example and contracts@halcyon.example.
+
+Signed for Brightline Cloud Services Inc.: Daniel Okafor, Chief Revenue Officer
+Signed for Halcyon Logistics Ltd: Marta Lindqvist, Head of Procurement

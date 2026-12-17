@@ -15,7 +15,8 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { AI_DISCLAIMER, api, type ApiDocument, type Review, type ReviewStatus } from "@/lib/documind-api";
+import { useApi } from "@/lib/api-client";
+import { AI_DISCLAIMER, type ApiDocument, type Review, type ReviewStatus } from "@/lib/documind-api";
 
 type View = "analyze" | "compare" | "reviews";
 type ActiveJob = { id: string; kind: "analysis" | "compare" };
@@ -81,6 +82,7 @@ function ReviewContent({ content }: { content: Record<string, unknown> }) {
 
 export function InsightsPanel({ docs, onActivity }: { docs: ApiDocument[]; onActivity?: (text: string) => void }) {
   const queryClient = useQueryClient();
+  const api = useApi();
   const ready = docs.filter((doc) => doc.status === "ready");
   const [view, setView] = useState<View>("analyze");
   const [analyzeId, setAnalyzeId] = useState("");

@@ -32,7 +32,13 @@ function Home() {
       </div>
 
       <div className="absolute inset-x-0 top-0 z-30">
-        <header className="relative z-40 flex h-16 shrink-0 items-center justify-end px-5 sm:px-8 lg:px-12">
+        <header className="relative z-40 flex h-16 shrink-0 items-center justify-end gap-3 px-5 sm:px-8 lg:px-12">
+          <Link
+            to="/demo"
+            className="rounded-full border border-primary/40 bg-primary/10 px-4 py-1.5 text-xs font-medium tracking-wide text-foreground transition-colors hover:bg-primary/20"
+          >
+            Try the demo
+          </Link>
           <Link
             to="/workspace"
             className="hidden rounded-full border border-border px-4 py-1.5 text-xs font-medium tracking-wide text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground sm:inline-flex"
