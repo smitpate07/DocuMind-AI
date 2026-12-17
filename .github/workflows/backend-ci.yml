@@ -2,10 +2,10 @@ name: backend-ci
 
 on:
   pull_request:
-    paths: ["backend/**", ".github/workflows/backend-*.yml"]
+    paths: ["backend/**", ".github/workflows/backend-*.yml", "src/routes/docs.tsx"]
   push:
     branches: [main, DEV]
-    paths: ["backend/**", ".github/workflows/backend-*.yml"]
+    paths: ["backend/**", ".github/workflows/backend-*.yml", "src/routes/docs.tsx"]
 
 permissions:
   contents: read

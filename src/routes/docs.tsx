@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
-import { KeyRound, Radio, Server } from "lucide-react";
+import { ExternalLink, KeyRound, Radio, Server } from "lucide-react";
 import { useState } from "react";
 import { PageFrame } from "@/components/site/PageFrame";
 import { pageHead } from "@/components/site/meta";
@@ -100,7 +100,7 @@ const GROUPS: { name: string; blurb: string; endpoints: Endpoint[] }[] = [
   },
   {
     name: "Health",
-    blurb: "Operational endpoints at the server root (not under /api), no sign-in needed.",
+    blurb: "Operational endpoints at the API server's root (not under /api), no sign-in needed. Click one to open it.",
     endpoints: [
       { method: "GET", path: "/healthz", text: "Liveness: the process is up." },
       { method: "GET", path: "/readyz", text: "Readiness: database, Redis and storage are reachable (503 if not)." },
@@ -151,7 +151,10 @@ function ApiDocs() {
           <ul className="space-y-[1.2vh] text-[clamp(0.72rem,1.5vh,0.85rem)]">
             <li className="flex gap-2.5">
               <Server className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-              <span className="min-w-0">Base URL <code className="break-all rounded bg-primary/10 px-1 font-mono">{API_URL}/api</code></span>
+              <span className="min-w-0">
+                Base URL <code className="break-all rounded bg-primary/10 px-1 font-mono">{API_URL}/api</code>. The API is its own server, separate from
+                this website: send requests to the full URLs below, not to this site's address (that returns 404).
+              </span>
             </li>
             <li className="flex gap-2.5">
               <KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
@@ -176,7 +179,8 @@ function ApiDocs() {
             ))}
           </div>
           <p className="mt-auto hidden font-mono text-[10px] leading-relaxed text-muted-foreground lg:block">
-            Interactive docs (try requests in the browser) are served by the API at <code>/docs</code> in development; they are turned off in production.
+            Interactive docs (try requests in the browser) are served by the API at{" "}
+            <a href={`${API_URL}/docs`} target="_blank" rel="noreferrer" className="text-primary hover:underline">{API_URL}/docs</a> in development; they are turned off in production.
           </p>
         </div>
 
@@ -204,16 +208,26 @@ function ApiDocs() {
                 <p className="mt-1 text-[clamp(0.72rem,1.5vh,0.85rem)] text-muted-foreground">{group.blurb}</p>
               </div>
               <ul className="thin-scroll min-h-0 flex-1 divide-y divide-border overflow-y-auto">
-                {group.endpoints.map((e) => (
+                {group.endpoints.map((e) => {
+                  // Full URL on the API server. Health endpoints need no sign-in, so they open directly.
+                  const url = `${API_URL}${isHealth ? "" : "/api"}${e.path}`;
+                  return (
                   <li key={`${e.method} ${e.path}`} className="px-[clamp(0.9rem,2.4vh,1.5rem)] py-[clamp(0.6rem,1.6vh,0.9rem)]">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className={`w-14 shrink-0 rounded-md border py-0.5 text-center font-mono text-[10px] font-medium ${METHOD_STYLE[e.method]}`}>{e.method}</span>
-                      <code className="break-all font-mono text-[clamp(0.72rem,1.55vh,0.85rem)] text-foreground">{isHealth ? "" : "/api"}{e.path}</code>
+                      {isHealth ? (
+                        <a href={url} target="_blank" rel="noreferrer" title="Open on the API server" className="inline-flex min-w-0 items-center gap-1 break-all font-mono text-[clamp(0.72rem,1.55vh,0.85rem)] text-foreground hover:text-primary">
+                          {url} <ExternalLink className="h-3 w-3 shrink-0 text-primary" />
+                        </a>
+                      ) : (
+                        <code className="break-all font-mono text-[clamp(0.72rem,1.55vh,0.85rem)] text-foreground">{url}</code>
+                      )}
                       {e.params && <code className="break-all font-mono text-[10px] text-muted-foreground">?{e.params}</code>}
                     </div>
                     <p className="mt-1.5 text-[clamp(0.7rem,1.45vh,0.82rem)] leading-relaxed text-muted-foreground"><Code text={e.text} /></p>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             </motion.div>
           </AnimatePresence>
