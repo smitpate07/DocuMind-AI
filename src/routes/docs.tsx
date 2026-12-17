@@ -83,9 +83,9 @@ const GROUPS: { name: string; blurb: string; endpoints: Endpoint[] }[] = [
   },
   {
     name: "Your AI key",
-    blurb: "DocuMind runs on each user's own Gemini, OpenAI or Groq key. Send it with every AI request in headers: `X-AI-Provider` (gemini | openai | groq), `X-AI-Key`, and `X-HF-Token` for Groq. The server uses it in memory only and never stores it.",
+    blurb: "DocuMind runs on each user's own Gemini or OpenAI key. Send it with every AI request in headers: `X-AI-Provider` (gemini | openai) and `X-AI-Key`. The server uses it in memory only and never stores it.",
     endpoints: [
-      { method: "POST", path: "/ai-keys/check", text: "Test a key with one small call to the provider: `{ provider, api_key, hf_token? }`. Nothing is stored. A rejected key returns 400 with code `ai_key_rejected`; a missing key on any AI request returns 428 with code `ai_key_required`." },
+      { method: "POST", path: "/ai-keys/check", text: "Test a key with one small call to the provider: `{ provider, api_key }`. Nothing is stored. A rejected key returns 400 with code `ai_key_rejected`; a missing key on any AI request returns 428 with code `ai_key_required`." },
       { method: "GET", path: "/ai-keys/status", text: "Which embedding model the key in the headers indexes with, and how many of your documents need re-indexing for it." },
     ],
   },

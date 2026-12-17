@@ -1,7 +1,7 @@
 """Bring-your-own AI keys. Keys are NEVER stored by the server (no database, no files, no logs).
 
 - The browser keeps the user's key and sends it with each request in headers:
-    X-AI-Provider: gemini | openai | groq      X-AI-Key: <key>      X-HF-Token: <token> (groq only)
+    X-AI-Provider: gemini | openai      X-AI-Key: <key>
 - The API uses it in memory for that request only.
 - Background jobs (indexing, summaries, comparisons) receive it inside the job message, encrypted with
   JOB_KEY_SECRET and valid for JOB_KEY_TTL_SECONDS. Redis keeps job messages in memory only (disk saving off).
@@ -19,9 +19,12 @@ from cryptography.fernet import Fernet, InvalidToken
 
 from app.core.config import get_settings
 
-Provider = Literal["gemini", "openai", "groq"]
-PROVIDERS: tuple[str, ...] = ("gemini", "openai", "groq")
-HEADER_PROVIDER, HEADER_KEY, HEADER_HF = "x-ai-provider", "x-ai-key", "x-hf-token"
+Provider = Literal["gemini", "openai"]
+PROVIDERS: tuple[str, ...] = ("gemini", "openai")
+HEADER_PROVIDER, HEADER_KEY = "x-ai-provider", "x-ai-key"
+# Providers that used to be supported. Browsers and queued jobs may still carry them for a while.
+_RETIRED = {"groq": "Groq"}
+_CHOOSE = "Choose an AI provider (Gemini or OpenAI) and add your API key in Profile → AI provider & key."
 
 
 class AIKeyRequired(RuntimeError):
@@ -36,10 +39,9 @@ class AIKeyRejected(RuntimeError):
 class AIKeys:
     provider: Provider
     api_key: str
-    hf_token: str | None = None
 
     def __repr__(self) -> str:  # never print keys, even in tracebacks or debug logs
-        return f"AIKeys(provider={self.provider!r}, api_key=****, hf_token={'****' if self.hf_token else None})"
+        return f"AIKeys(provider={self.provider!r}, api_key=****)"
 
     __str__ = __repr__
 
@@ -56,27 +58,29 @@ def embedding_id_for(keys: AIKeys | None) -> str:
     return {
         "gemini": f"gemini:{s.gemini_embedding_model}:{s.embedding_dimensions}",
         "openai": f"openai:{s.openai_embedding_model}:{s.embedding_dimensions}",
-        "groq": f"huggingface:{s.hf_embedding_model}:{s.embedding_dimensions}",
     }[keys.provider]
 
 
-def parse(provider: str | None, api_key: str | None, hf_token: str | None) -> AIKeys:
+def _check_provider(provider: str) -> None:
+    if provider in _RETIRED:
+        raise AIKeyRequired(f"{_RETIRED[provider]} is no longer supported. {_CHOOSE}")
+    if provider not in PROVIDERS:
+        raise AIKeyRequired(_CHOOSE)
+
+
+def parse(provider: str | None, api_key: str | None) -> AIKeys:
     provider = (provider or "").strip().lower()
     api_key = (api_key or "").strip()
-    hf_token = (hf_token or "").strip() or None
-    if provider not in PROVIDERS:
-        raise AIKeyRequired("Choose an AI provider (Gemini, OpenAI or Groq) and add your API key in Profile.")
+    _check_provider(provider)
     if not api_key:
         raise AIKeyRequired("Add your API key in Profile → AI provider & key.")
-    if len(api_key) > 512 or (hf_token and len(hf_token) > 512):
+    if len(api_key) > 512:
         raise AIKeyRequired("That API key looks too long.")
-    if provider == "groq" and not hf_token:
-        raise AIKeyRequired("Groq needs a Hugging Face token as well (used to index and search documents).")
-    return AIKeys(provider=provider, api_key=api_key, hf_token=hf_token if provider == "groq" else None)  # type: ignore[arg-type]
+    return AIKeys(provider=provider, api_key=api_key)  # type: ignore[arg-type]
 
 
 def from_headers(headers) -> AIKeys:
-    return parse(headers.get(HEADER_PROVIDER), headers.get(HEADER_KEY), headers.get(HEADER_HF))
+    return parse(headers.get(HEADER_PROVIDER), headers.get(HEADER_KEY))
 
 
 # ------------------------------------------------------------------------- sealing keys for background jobs
@@ -91,7 +95,7 @@ def seal(keys: AIKeys | None) -> str | None:
     """Encrypt keys for a job message (None in platform mode)."""
     if keys is None:
         return None
-    payload = {"p": keys.provider, "k": keys.api_key, "h": keys.hf_token}
+    payload = {"p": keys.provider, "k": keys.api_key}
     return _fernet().encrypt(json.dumps(payload).encode()).decode()
 
 
@@ -104,4 +108,5 @@ def unseal(token: str | None) -> AIKeys | None:
         data = json.loads(_fernet().decrypt(token.encode(), ttl=get_settings().job_key_ttl_seconds))
     except InvalidToken as exc:
         raise AIKeyRequired("This job's AI key has expired. Please run it again from the workspace.") from exc
-    return AIKeys(provider=data["p"], api_key=data["k"], hf_token=data.get("h"))
+    _check_provider(data["p"])  # a job queued before a provider was retired asks for a new key
+    return AIKeys(provider=data["p"], api_key=data["k"])

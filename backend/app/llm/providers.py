@@ -5,7 +5,6 @@ are never cached, so a key lives in memory only while it is being used.
 
   user keys      gemini  -> Gemini chat + Gemini embeddings
                  openai  -> OpenAI chat + OpenAI embeddings
-                 groq    -> Groq chat + Hugging Face embeddings (the user also supplies an HF token)
   platform mode  the server's own LLM_PROVIDER / EMBEDDING_PROVIDER settings (gemini, openai_compatible, fake)
 
 All embedders return 768-dimensional, unit-length vectors (the database column size).
@@ -34,7 +33,7 @@ log = logging.getLogger(__name__)
 ChatMessage = dict[str, str]  # {"role": "user" | "assistant", "content": str}
 _RETRYABLE = {408, 409, 429, 500, 502, 503, 504}
 _AUTH_FAILED = {401, 403}
-PROVIDER_NAMES = {"gemini": "Gemini", "openai": "OpenAI", "groq": "Groq", "huggingface": "Hugging Face"}
+PROVIDER_NAMES = {"gemini": "Gemini", "openai": "OpenAI"}
 
 
 class ProviderError(RuntimeError):
@@ -197,7 +196,7 @@ class GeminiEmbedder:
         return self._embed([text], "RETRIEVAL_QUERY")[0]
 
 
-# ------------------------------------------------------------------------- OpenAI-compatible (OpenAI, Groq)
+# --------------------------------------------------- OpenAI-compatible (OpenAI; vLLM, Ollama... in platform mode)
 def _openai_client(base_url: str, api_key: str | None):
     from openai import OpenAI
 
@@ -248,49 +247,6 @@ class OpenAICompatibleEmbedder:
     def _embed(self, texts: list[str]) -> list[list[float]]:
         resp = self._client.embeddings.create(model=self._model, input=texts, dimensions=self._dim)
         return [_normalize(d.embedding) for d in resp.data]
-
-    def embed_documents(self, texts: list[str]) -> list[list[float]]:
-        out: list[list[float]] = []
-        for i in range(0, len(texts), self._batch):
-            out.extend(self._embed(texts[i:i + self._batch]))
-        return out
-
-    def embed_query(self, text: str) -> list[float]:
-        return self._embed([text])[0]
-
-
-# ------------------------------------------------------------------------------------- Hugging Face
-class HuggingFaceEmbedder:
-    """Embeddings from the Hugging Face Inference API (used with Groq, which has no embeddings API)."""
-
-    def __init__(self, token: str, model: str | None = None) -> None:
-        s = get_settings()
-        if not token:
-            raise ProviderError("A Hugging Face token is required")
-        self._model = model or s.hf_embedding_model
-        self._url = s.hf_inference_url.format(model=self._model)
-        self._headers = {"Authorization": f"Bearer {token}"}
-        self._dim = s.embedding_dimensions
-        self._batch = min(s.embedding_batch_size, 32)
-        self._timeout = s.llm_timeout_seconds
-
-    @_key_errors("huggingface")
-    @_retry
-    def _embed(self, texts: list[str]) -> list[list[float]]:
-        resp = httpx.post(self._url, headers=self._headers, json={"inputs": texts, "normalize": True},
-                          timeout=self._timeout)
-        resp.raise_for_status()
-        vectors = resp.json()
-        if not isinstance(vectors, list) or len(vectors) != len(texts):
-            raise ProviderError("Unexpected response from Hugging Face embeddings")
-        out = []
-        for v in vectors:
-            if v and isinstance(v[0], list):  # token-level output: mean-pool into one vector
-                v = [sum(col) / len(v) for col in zip(*v, strict=True)]
-            if len(v) != self._dim:
-                raise ProviderError(f"Embedding model returned {len(v)} dimensions; {self._dim} are required")
-            out.append(_normalize([float(x) for x in v]))
-        return out
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
         out: list[list[float]] = []
@@ -387,10 +343,8 @@ def chat_model_for(keys: AIKeys | None) -> ChatModel:
     s = get_settings()
     if keys.provider == "gemini":
         return GeminiChat(keys.api_key, s.gemini_chat_model, s.gemini_fast_model)
-    if keys.provider == "openai":
-        return OpenAICompatibleChat(keys.api_key, s.openai_base_url, s.openai_chat_model, s.openai_fast_model,
-                                    vendor="openai")
-    return OpenAICompatibleChat(keys.api_key, s.groq_base_url, s.groq_chat_model, s.groq_fast_model, vendor="groq")
+    return OpenAICompatibleChat(keys.api_key, s.openai_base_url, s.openai_chat_model, s.openai_fast_model,
+                                vendor="openai")
 
 
 def embedder_for(keys: AIKeys | None) -> Embedder:
@@ -400,15 +354,10 @@ def embedder_for(keys: AIKeys | None) -> Embedder:
     s = get_settings()
     if keys.provider == "gemini":
         return GeminiEmbedder(keys.api_key, s.gemini_embedding_model)
-    if keys.provider == "openai":
-        return OpenAICompatibleEmbedder(keys.api_key, s.openai_base_url, s.openai_embedding_model)
-    return HuggingFaceEmbedder(keys.hf_token or "", s.hf_embedding_model)
+    return OpenAICompatibleEmbedder(keys.api_key, s.openai_base_url, s.openai_embedding_model)
 
 
 def validate(keys: AIKeys) -> None:
-    """One small test call per key so a wrong key is caught when it's added. Raises AIKeyRejected/ProviderError."""
-    if keys.provider == "groq":
-        # Groq: list models (free). Hugging Face: embed one word.
-        chat = chat_model_for(keys)
-        _key_errors("groq")(chat._client.models.list)()  # type: ignore[attr-defined]
+    """One small test call per key so a wrong key is caught when it's added. Raises AIKeyRejected/ProviderError.
+    Embedding one word checks the key against the same provider that indexes and answers."""
     embedder_for(keys).embed_query("ping")

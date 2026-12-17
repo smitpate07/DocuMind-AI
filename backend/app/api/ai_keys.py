@@ -22,9 +22,8 @@ log = logging.getLogger(__name__)
 
 
 class KeyCheck(BaseModel):
-    provider: str = Field(description="gemini | openai | groq")
+    provider: str = Field(description="gemini | openai")
     api_key: str = Field(min_length=1, max_length=512)
-    hf_token: str | None = Field(default=None, max_length=512, description="Hugging Face token (groq only)")
 
     def __repr__(self) -> str:  # never print keys
         return f"KeyCheck(provider={self.provider!r}, api_key=****)"
@@ -35,7 +34,7 @@ def check_key(body: KeyCheck, user: CurrentUser = Depends(get_current_user),
               settings: Settings = Depends(get_settings)):
     """Make one small test call with the key. The key is used for this check only and is not stored."""
     ratelimit.enforce("key_check", user.id, 10)
-    candidate = keys_mod.parse(body.provider, body.api_key, body.hf_token)
+    candidate = keys_mod.parse(body.provider, body.api_key)
     try:
         validate(candidate)
     except (keys_mod.AIKeyRejected, keys_mod.AIKeyRequired):

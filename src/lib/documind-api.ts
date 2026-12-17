@@ -174,7 +174,7 @@ export const api = {
   checkAiKey: (keys: AiKeys) =>
     request<{ ok: boolean; provider: string; embedding_model: string }>("/ai-keys/check", {
       method: "POST",
-      ...json({ provider: keys.provider, api_key: keys.apiKey, hf_token: keys.hfToken ?? null }),
+      ...json({ provider: keys.provider, api_key: keys.apiKey }),
     }),
   aiKeyStatus: () => request<{ embedding_model: string; reindex_needed: number }>("/ai-keys/status"),
   reindexDocuments: () => request<{ queued: number }>("/documents/reindex", { method: "POST" }),

@@ -7,7 +7,6 @@ import { ArrowRight, Check, CheckCircle2, ExternalLink, Eye, EyeOff, KeyRound, L
 import { useEffect, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
-  HF_TOKEN_URL,
   PROVIDERS,
   clearAiKeys,
   isRemembered,
@@ -65,7 +64,6 @@ export function AiKeyDialog({
   const current = open ? readAiKeys() : null;
   const [provider, setProvider] = useState<AiProvider>("gemini");
   const [apiKey, setApiKey] = useState("");
-  const [hfToken, setHfToken] = useState("");
   const [remember, setRemember] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -81,7 +79,6 @@ export function AiKeyDialog({
     const keys = readAiKeys();
     setProvider(keys?.provider ?? "gemini");
     setApiKey("");
-    setHfToken("");
     setRemember(keys ? isRemembered() : true);
     setError(null);
     setStep("edit");
@@ -93,14 +90,9 @@ export function AiKeyDialog({
   const canClose = !required || !!current;
 
   async function save() {
-    // Leaving a field empty keeps the saved value (only when the provider is unchanged).
-    const candidate: AiKeys = {
-      provider,
-      apiKey: apiKey.trim() || (sameProvider ? current!.apiKey : ""),
-      ...(provider === "groq" ? { hfToken: hfToken.trim() || (sameProvider ? current?.hfToken ?? "" : "") } : {}),
-    };
+    // Leaving the field empty keeps the saved key (only when the provider is unchanged).
+    const candidate: AiKeys = { provider, apiKey: apiKey.trim() || (sameProvider ? current!.apiKey : "") };
     if (!candidate.apiKey) return setError(`Paste your ${meta.keyLabel}.`);
-    if (provider === "groq" && !candidate.hfToken) return setError("Paste your Hugging Face token as well.");
     // A new key replacing an earlier one (or one just removed) gets the "stay or sign out" choice;
     // the very first key on this browser just closes the dialog.
     const isReplacement = !!current || step === "removed" || replaced;
@@ -149,7 +141,6 @@ export function AiKeyDialog({
   function remove() {
     clearAiKeys();
     setApiKey("");
-    setHfToken("");
     setError(null);
     setReplaced(true);
     setStep("removed");
@@ -246,7 +237,7 @@ export function AiKeyDialog({
           <div className="space-y-4">
             {reason && <p className="rounded-xl border border-chart-5/30 bg-chart-5/10 px-3 py-2 text-[11px] text-chart-5">{reason}</p>}
 
-            <div role="radiogroup" aria-label="AI provider" className="grid grid-cols-3 gap-2">
+            <div role="radiogroup" aria-label="AI provider" className="grid grid-cols-2 gap-2">
               {PROVIDERS.map((p) => (
                 <button
                   key={p.id}
@@ -268,15 +259,6 @@ export function AiKeyDialog({
                 Get a {meta.name} key <ExternalLink className="h-3 w-3" />
               </a>
             </div>
-
-            {provider === "groq" && (
-              <div className="space-y-1">
-                <SecretInput value={hfToken} onChange={setHfToken} label="Hugging Face token (for indexing and search)" placeholder={sameProvider && current?.hfToken ? `Saved: ${keyHint(current.hfToken)} (leave empty to keep)` : "hf_…"} />
-                <a href={HF_TOKEN_URL} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline">
-                  Get a Hugging Face token (read access) <ExternalLink className="h-3 w-3" />
-                </a>
-              </div>
-            )}
 
             <label className="flex cursor-pointer items-start gap-2 text-xs">
               <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} className="mt-0.5 accent-[var(--primary)]" />

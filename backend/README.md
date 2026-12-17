@@ -20,7 +20,7 @@ FastAPI (stateless, scales on CPU) ──► Postgres + pgvector     documents, 
       └─► Redis ──► Celery workers (queue "ingest")             parse → chunk → embed → index
                 └─► Celery workers (queue "llm")                analysis, comparison
                           │
-                          └─► Gemini (default) or any OpenAI-compatible API (Groq, vLLM, Ollama, OpenAI)
+                          └─► Gemini (default) or any OpenAI-compatible API (OpenAI, vLLM, Ollama)
 ```
 
 **Why it runs on any cloud:**
@@ -85,12 +85,11 @@ Each user brings their own key. Supported providers:
 |---|---|---|
 | **Gemini** | Gemini 2.5 Flash | `gemini-embedding-001` |
 | **OpenAI** | GPT-4.1 mini | `text-embedding-3-small` |
-| **Groq** | Llama 3.3 70B | `BAAI/bge-base-en-v1.5` via **Hugging Face** (needs an HF token too) |
 
 **How keys are handled:**
 
 - **Kept in the browser only.** The website keeps the key in `localStorage` if "Remember on this device" is ticked, otherwise in `sessionStorage`. It is removed on sign-out.
-- **Sent per request.** The key travels with each AI request in the `X-AI-Provider`, `X-AI-Key` and `X-HF-Token` headers. The API uses it in memory for that request only.
+- **Sent per request.** The key travels with each AI request in the `X-AI-Provider` and `X-AI-Key` headers. The API uses it in memory for that request only.
 - **Background jobs** (indexing, summaries, comparisons) carry the key **encrypted** with `JOB_KEY_SECRET`. The worker decrypts it in memory, and it expires after `JOB_KEY_TTL_SECONDS` (24 h).
 - **Redis** runs memory-only, so job messages are never written to disk. Logs and monitoring show `****` instead of the key.
 - **Never stored:** no database table, file or log line ever holds a key. A test searches every text column of every table and the captured logs to prove it.

@@ -72,8 +72,8 @@ class Settings(BaseSettings):
     llm_temperature: float = 0.0
     llm_timeout_seconds: float = 60.0
     gemini_api_key: str | None = None
-    # OpenAI-compatible endpoints: Groq (default base URL), vLLM, Ollama, OpenAI, Azure OpenAI...
-    openai_compatible_base_url: str = "https://api.groq.com/openai/v1"
+    # Platform mode only: any OpenAI-compatible endpoint (OpenAI by default; vLLM, Ollama, Azure OpenAI...)
+    openai_compatible_base_url: str = "https://api.openai.com/v1"
     openai_compatible_api_key: str | None = None
 
     embedding_provider: Literal["gemini", "openai_compatible", "fake"] = "gemini"
@@ -81,7 +81,7 @@ class Settings(BaseSettings):
     embedding_dimensions: int = 768  # must match the DB column (see alembic migration)
     embedding_batch_size: int = 64
 
-    # --- Bring-your-own keys. user: every user supplies their own Gemini / OpenAI / Groq key from the browser
+    # --- Bring-your-own keys. user: every user supplies their own Gemini or OpenAI key from the browser
     # (never stored by the server; see app/llm/keys.py). platform: the server's own LLM_/EMBEDDING_ settings.
     ai_keys_mode: Literal["user", "platform"] = "user"
     job_key_secret: str | None = None  # encrypts keys inside background job messages (32+ random chars)
@@ -93,11 +93,6 @@ class Settings(BaseSettings):
     openai_chat_model: str = "gpt-4.1-mini"
     openai_fast_model: str = "gpt-4.1-mini"
     openai_embedding_model: str = "text-embedding-3-small"
-    groq_base_url: str = "https://api.groq.com/openai/v1"
-    groq_chat_model: str = "llama-3.3-70b-versatile"
-    groq_fast_model: str = "llama-3.1-8b-instant"
-    hf_embedding_model: str = "BAAI/bge-base-en-v1.5"  # 768-dimensional, matches the vector column
-    hf_inference_url: str = "https://router.huggingface.co/hf-inference/models/{model}/pipeline/feature-extraction"
 
     # --- Ingestion limits
     max_upload_mb: int = 25

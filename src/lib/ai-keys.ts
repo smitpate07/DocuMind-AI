@@ -3,8 +3,8 @@
 // browser closes). The key is sent to the DocuMind API with each request that needs it, over HTTPS.
 import { useEffect, useState } from "react";
 
-export type AiProvider = "gemini" | "openai" | "groq";
-export type AiKeys = { provider: AiProvider; apiKey: string; hfToken?: string };
+export type AiProvider = "gemini" | "openai";
+export type AiKeys = { provider: AiProvider; apiKey: string };
 
 const STORAGE_KEY = "documind-ai-key";
 const CHANGED = "documind-ai-key-changed";
@@ -12,10 +12,9 @@ const REQUIRED = "documind-ai-key-required";
 
 export const PROVIDERS: { id: AiProvider; name: string; keyLabel: string; keyUrl: string; note: string }[] = [
   { id: "gemini", name: "Google Gemini", keyLabel: "Gemini API key", keyUrl: "https://aistudio.google.com/apikey", note: "One key for answers, summaries and search." },
-  { id: "openai", name: "OpenAI", keyLabel: "OpenAI API key", keyUrl: "https://platform.openai.com/api-keys", note: "One key for answers, summaries and search." },
-  { id: "groq", name: "Groq", keyLabel: "Groq API key", keyUrl: "https://console.groq.com/keys", note: "Groq writes answers; a Hugging Face token is also needed to index and search documents." },
+  { id: "openai", name: "OpenAI (ChatGPT)", keyLabel: "OpenAI API key", keyUrl: "https://platform.openai.com/api-keys", note: "One key for answers, summaries and search. Needs an OpenAI API account with credit: a ChatGPT Plus subscription doesn't include API access." },
 ];
-export const HF_TOKEN_URL = "https://huggingface.co/settings/tokens";
+const PROVIDER_IDS: string[] = PROVIDERS.map((p) => p.id);
 
 function storages(): Storage[] {
   try {
@@ -31,7 +30,8 @@ export function readAiKeys(): AiKeys | null {
       const raw = store.getItem(STORAGE_KEY);
       if (!raw) continue;
       const parsed = JSON.parse(raw) as AiKeys;
-      if (parsed.provider && parsed.apiKey) return parsed;
+      // A key for a provider that is no longer supported (e.g. Groq) is ignored, so the key dialog asks again.
+      if (PROVIDER_IDS.includes(parsed.provider) && parsed.apiKey) return { provider: parsed.provider, apiKey: parsed.apiKey };
     } catch {
       /* unreadable entry: ignore */
     }
@@ -72,11 +72,7 @@ export function isRemembered(): boolean {
 export function aiKeyHeaders(): Record<string, string> {
   const keys = readAiKeys();
   if (!keys) return {};
-  return {
-    "X-AI-Provider": keys.provider,
-    "X-AI-Key": keys.apiKey,
-    ...(keys.provider === "groq" && keys.hfToken ? { "X-HF-Token": keys.hfToken } : {}),
-  };
+  return { "X-AI-Provider": keys.provider, "X-AI-Key": keys.apiKey };
 }
 
 /** Last 4 characters only, for showing which key is set. */

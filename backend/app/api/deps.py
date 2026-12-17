@@ -67,7 +67,7 @@ def ai_keys(request: Request) -> AIKeys | None:
 
 def optional_ai_keys(request: Request) -> AIKeys | None:
     """Like ai_keys, but None when no key was sent at all (for steps that may not need one). A key that was sent
-    but is incomplete (e.g. Groq without its Hugging Face token) still gets its specific error."""
+    but is unusable (e.g. a provider that is no longer supported) still gets its specific error."""
     if get_settings().ai_keys_mode == "platform":
         return None
     if not (request.headers.get("x-ai-key") or request.headers.get("x-ai-provider")):

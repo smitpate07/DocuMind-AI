@@ -14,8 +14,7 @@ Retrieval is skipped on purpose: the samples are small, so every chunk of the re
 Usage (from backend/, with the backend virtualenv active):
 
     # Full rebuild: a few model calls on YOUR key, once. The key is read from the environment, never from argv.
-    DEMO_AI_KEY=... python scripts/build_demo_fixtures.py --provider gemini      # or openai | groq
-    #   groq also needs DEMO_HF_TOKEN=... (not used here, but required to build the key set)
+    DEMO_AI_KEY=... python scripts/build_demo_fixtures.py --provider gemini      # or openai
 
     # Reports only: re-render PDF/DOCX from the current fixtures. No AI key, no model calls.
     python scripts/build_demo_fixtures.py --reports-only
@@ -119,7 +118,7 @@ def build_all(fixtures: dict, provider: str) -> None:
     api_key = os.environ.get("DEMO_AI_KEY")
     if not api_key:
         sys.exit("Set DEMO_AI_KEY in the environment (it is never accepted as an argument).")
-    model = chat_model_for(parse_keys(provider, api_key, os.environ.get("DEMO_HF_TOKEN")))
+    model = chat_model_for(parse_keys(provider, api_key))
     docs = load_documents(fixtures)
 
     for doc_id, doc in docs.items():
@@ -165,7 +164,7 @@ def build_reports(fixtures: dict) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument("--provider", choices=["gemini", "openai", "groq"], help="rebuild everything with this provider")
+    group.add_argument("--provider", choices=["gemini", "openai"], help="rebuild everything with this provider")
     group.add_argument("--reports-only", action="store_true", help="only re-render reports from current fixtures")
     args = parser.parse_args()
 

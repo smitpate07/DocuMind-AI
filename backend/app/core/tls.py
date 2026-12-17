@@ -1,4 +1,4 @@
-"""Use the operating system's certificate store for outgoing HTTPS (Supabase, Gemini, Groq, JWKS).
+"""Use the operating system's certificate store for outgoing HTTPS (Supabase, Gemini, OpenAI, JWKS).
 
 Python normally trusts only its bundled `certifi` list. Machines whose antivirus or corporate proxy re-signs
 HTTPS traffic trust that proxy's root certificate in the OS store, so without this every outgoing call fails
