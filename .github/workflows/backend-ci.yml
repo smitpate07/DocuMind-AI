@@ -1,6 +1,7 @@
 name: backend-ci
 
 on:
+  workflow_dispatch: # manual run: Actions -> backend-ci -> Run workflow (pick a branch)
   pull_request:
     paths: ["backend/**", ".github/workflows/backend-*.yml", "src/routes/docs.tsx"]
   push:
