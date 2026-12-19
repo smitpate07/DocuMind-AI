@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "17.2"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
@@ -42,50 +42,78 @@ export type Database = {
         }
         Relationships: []
       }
-      documents: {
+      processing_runs: {
         Row: {
+          attempt: number
+          broker: string | null
+          celery_task_id: string
           created_at: string
-          file_name: string
-          file_size_bytes: number
-          file_type: string
+          document_id: string | null
+          error: string | null
+          filename: string | null
+          finished_at: string | null
           id: string
-          processing_status: string
-          storage_path: string | null
+          job_id: string
+          kind: string
+          owner_id: string | null
+          queue: string | null
+          queued_at: string | null
+          run_ms: number | null
+          started_at: string | null
+          status: string
           updated_at: string
-          user_id: string
+          wait_ms: number | null
+          worker_hostname: string | null
+          worker_pid: number | null
         }
         ComputedFields: never
         Insert: {
+          attempt?: number
+          broker?: string | null
+          celery_task_id: string
           created_at?: string
-          file_name: string
-          file_size_bytes: number
-          file_type: string
+          document_id?: string | null
+          error?: string | null
+          filename?: string | null
+          finished_at?: string | null
           id?: string
-          processing_status?: string
-          storage_path?: string | null
+          job_id: string
+          kind: string
+          owner_id?: string | null
+          queue?: string | null
+          queued_at?: string | null
+          run_ms?: number | null
+          started_at?: string | null
+          status: string
           updated_at?: string
-          user_id: string
+          wait_ms?: number | null
+          worker_hostname?: string | null
+          worker_pid?: number | null
         }
         Update: {
+          attempt?: number
+          broker?: string | null
+          celery_task_id?: string
           created_at?: string
-          file_name?: string
-          file_size_bytes?: number
-          file_type?: string
+          document_id?: string | null
+          error?: string | null
+          filename?: string | null
+          finished_at?: string | null
           id?: string
-          processing_status?: string
-          storage_path?: string | null
+          job_id?: string
+          kind?: string
+          owner_id?: string | null
+          queue?: string | null
+          queued_at?: string | null
+          run_ms?: number | null
+          started_at?: string | null
+          status?: string
           updated_at?: string
-          user_id?: string
+          wait_ms?: number | null
+          worker_hostname?: string | null
+          worker_pid?: number | null
         }
-        Relationships: [
-          {
-            foreignKeyName: "documents_user_id_fkey"
-            columns: ["user_id"]
-            isOneToOne: false
-            referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       profiles: {
         Row: {
