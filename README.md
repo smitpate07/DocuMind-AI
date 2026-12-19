@@ -41,6 +41,12 @@ Follow the numbers in the picture:
 4. **Slower work goes into a queue.** Reading a new file or writing a summary happens in the background, so the website stays quick. The *Reader* makes each file searchable, and the *Analyst* writes summaries and comparisons.
 5. **The AI model writes the answer** using only the relevant passages from your files, and everything is saved in your private storage.
 
+### What happens when you click "Launch Workspace"
+
+![Animated flow: Click (React, TypeScript) → Sign-in check (Supabase) → API (FastAPI, Python) → Background jobs (Redis, Celery) → Store and search (Postgres, S3) → AI answer (Gemini, OpenAI), with the answer streamed back to the browser with citations. Each stage's light turns red, yellow, then green](docs/images/launch-workspace-flow.svg)
+
+Each stage's light goes **red** (waiting) → **yellow** (working) → **green** (done). Green arrows are requests and answers, yellow arrows are background jobs, and the red path shows that anyone who isn't signed in is sent to the sign-in page.
+
 ### Built with
 
 The same parts as in the picture, with the technology behind each:
