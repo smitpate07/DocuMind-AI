@@ -19,6 +19,8 @@ PY="$(command -v python3 || command -v python)"
 SERVICES=(api worker-ingest worker-llm)
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
+# Git Bash on Windows doesn't rewrite /tmp inside a file:// argument, so give aws.exe a Windows path.
+TMP_URI="$TMP"; command -v cygpath >/dev/null && TMP_URI="$(cygpath -m "$TMP")"
 aws() { command aws --region "$REGION" "$@"; }
 
 echo "Deploying $IMAGE to cluster $CLUSTER ($REGION)"
@@ -38,7 +40,7 @@ for key in ("taskDefinitionArn", "revision", "status", "requiresAttributes", "co
 td["containerDefinitions"][0]["image"] = image
 json.dump(td, open(path, "w"))
 PY
-  NEW_ARN[$role]="$(aws ecs register-task-definition --cli-input-json "file://$TMP/$role.json" \
+  NEW_ARN[$role]="$(aws ecs register-task-definition --cli-input-json "file://$TMP_URI/$role.json" \
     --query taskDefinition.taskDefinitionArn --output text)"
   echo "  registered ${NEW_ARN[$role]}"
 done
