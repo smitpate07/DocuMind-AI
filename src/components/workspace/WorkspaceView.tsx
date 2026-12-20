@@ -5,7 +5,6 @@ import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
-  CircleHelp,
   CloudUpload,
   FilePlus2,
   Files,
@@ -448,11 +447,6 @@ export function WorkspaceView() {
           </div>
         )}
         <div className="flex items-center gap-3 sm:gap-4">
-          {guide && (
-            <button type="button" onClick={guide.startTour} aria-label="How this demo works" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground">
-              <CircleHelp className="h-3.5 w-3.5 text-chart-5" /> <span className="max-lg:hidden">How this demo works</span>
-            </button>
-          )}
           <Link to="/welcome" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"><ArrowLeft className="h-3.5 w-3.5" /> <span className="max-sm:hidden">Back to</span> Welcome</Link>
           {demo ? (
             <Link

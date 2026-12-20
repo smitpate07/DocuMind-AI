@@ -1,7 +1,7 @@
 // Guidance for the public /demo: numbered inline hints in each panel and a step-by-step tour that highlights
 // each area. Only DemoPage mounts DemoGuideProvider, so in the signed-in workspace useDemoGuide() is null and
 // DemoHint renders nothing. Every visit starts fresh: the tour opens on its own and hidden tips come back, matching
-// the demo data, which also resets on each visit. The header button replays the tour.
+// the demo data, which also resets on each visit.
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
@@ -70,7 +70,6 @@ const DEMO_TOUR: DemoTourStep[] = [
 
 type DemoGuide = {
   step: DemoTourStep | null;
-  startTour: () => void;
   isHintHidden: (id: string) => boolean;
   hideHint: (id: string) => void;
 };
@@ -97,7 +96,6 @@ export function DemoGuideProvider({ children }: { children: ReactNode }) {
   const guide = useMemo<DemoGuide>(
     () => ({
       step: index === null ? null : DEMO_TOUR[index] ?? null,
-      startTour: () => setIndex(0),
       isHintHidden: (id) => hidden.includes(id),
       hideHint: (id) => setHidden((current) => (current.includes(id) ? current : [...current, id])),
     }),
