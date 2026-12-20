@@ -1,13 +1,14 @@
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, Loader2, MailCheck } from "lucide-react";
+import { ArrowLeft, Loader2, MailCheck, RotateCcw, TriangleAlert } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { LogoMark } from "@/components/site/Logo";
 import { ParticleBackground } from "@/components/site/ParticleBackground";
 import { pageHead } from "@/components/site/meta";
 import { supabase } from "@/integrations/supabase/client";
+import { useBackendStatus, type BackendStatus } from "@/hooks/use-backend-status";
 import { isUsernameTaken, signInWithUsername } from "@/lib/auth.functions";
 
 export const Route = createFileRoute("/auth")({
@@ -33,6 +34,7 @@ function AuthPage() {
   const [sent, setSent] = useState<string | null>(null);
   // Last availability answer from the username field's blur check, reused on submit.
   const [checked, setChecked] = useState<{ username: string; taken: boolean } | null>(null);
+  const backend = useBackendStatus();
   const usernameSignIn = useServerFn(signInWithUsername);
   const usernameTaken = useServerFn(isUsernameTaken);
 
@@ -138,6 +140,12 @@ function AuthPage() {
       </header>
 
       <main className="relative z-10 grid min-h-0 flex-1 place-items-center px-5 pb-6">
+        <div className="flex w-full max-w-md flex-col gap-3">
+        <AnimatePresence>
+          {(backend.status === "down" || backend.status === "degraded") && (
+            <BackendNotice status={backend.status} onRetry={backend.retry} />
+          )}
+        </AnimatePresence>
         <motion.div
           initial={{ opacity: 0.001, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -199,6 +207,7 @@ function AuthPage() {
             </>
           )}
         </motion.div>
+        </div>
       </main>
     </div>
   );
@@ -227,6 +236,35 @@ function AuthProgress({ label }: { label: string }) {
       <LogoMark className="h-12 w-12" />
       <Loader2 className="h-5 w-5 animate-spin text-primary" />
       <p className="font-display text-sm font-light tracking-wide text-muted-foreground">{label}</p>
+    </motion.div>
+  );
+}
+
+// Sign-in itself runs on Supabase, so it still works while the DocuMind backend is down; the workspace doesn't.
+function BackendNotice({ status, onRetry }: { status: Exclude<BackendStatus, "checking" | "up">; onRetry: () => void }) {
+  const down = status === "down";
+  return (
+    <motion.div
+      role="status"
+      aria-live="polite"
+      initial={{ opacity: 0, y: -8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -8 }}
+      transition={{ duration: 0.25 }}
+      className={`flex items-start gap-3 rounded-2xl border px-4 py-3 text-xs leading-relaxed backdrop-blur-xl ${down ? "border-destructive/40 bg-destructive/10" : "border-chart-5/40 bg-chart-5/10"}`}
+    >
+      <TriangleAlert className={`mt-0.5 h-4 w-4 shrink-0 ${down ? "text-destructive" : "text-chart-5"}`} />
+      <div className="min-w-0 flex-1">
+        <p className="font-medium text-foreground">{down ? "The DocuMind backend is down" : "The DocuMind backend is having problems"}</p>
+        <p className="mt-0.5 text-muted-foreground">
+          {down
+            ? "You can still sign in, but documents, Ask AI and insights won't work until it's back."
+            : "You can still sign in, but some features may not work right now."}
+        </p>
+      </div>
+      <button type="button" onClick={onRetry} className="inline-flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground transition-colors hover:text-foreground">
+        <RotateCcw className="h-3 w-3" /> Retry
+      </button>
     </motion.div>
   );
 }
