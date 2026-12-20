@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { motion } from "framer-motion";
 import { ArrowLeft, Loader2, MailCheck } from "lucide-react";
@@ -26,22 +26,36 @@ const signUpSchema = z.object({
 
 function AuthPage() {
   const navigate = useNavigate();
+  const router = useRouter();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState<string | null>(null);
+  // Last availability answer from the username field's blur check, reused on submit.
+  const [checked, setChecked] = useState<{ username: string; taken: boolean } | null>(null);
   const usernameSignIn = useServerFn(signInWithUsername);
   const usernameTaken = useServerFn(isUsernameTaken);
 
+  const goToWorkspace = () => navigate({ to: "/workspace", replace: true });
+
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      if (data.user) navigate({ to: "/workspace", replace: true });
+    // Fetch the workspace code now so it is ready the moment sign-in succeeds.
+    void router.loadRouteChunk(router.routesById["/_authenticated/workspace"])?.catch(() => {});
+    // getSession reads the stored session (no network round trip); /workspace re-checks it.
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) navigate({ to: "/workspace", replace: true });
     });
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_IN" && session) navigate({ to: "/workspace", replace: true });
     });
     return () => data.subscription.unsubscribe();
-  }, [navigate]);
+  }, [navigate, router]);
+
+  // On success the spinner keeps running until the workspace replaces this page.
+  function fail(message: string) {
+    setError(message);
+    setBusy(false);
+  }
 
   async function onSignIn(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -51,15 +65,33 @@ function AuthPage() {
     if (!id || !password) return setError("Enter your username or email and password");
     setBusy(true);
     setError(null);
-    if (id.includes("@")) {
-      const { error: err } = await supabase.auth.signInWithPassword({ email: id, password });
-      if (err) setError(err.message === "Email not confirmed" ? "Please confirm your email first" : "Invalid email or password");
-    } else {
-      const r = await usernameSignIn({ data: { username: id, password } });
-      if ("error" in r) setError(r.error);
-      else await supabase.auth.setSession(r);
+    try {
+      if (id.includes("@")) {
+        const { error: err } = await supabase.auth.signInWithPassword({ email: id, password });
+        if (err) return fail(err.message === "Email not confirmed" ? "Please confirm your email first" : "Invalid email or password");
+      } else {
+        const r = await usernameSignIn({ data: { username: id, password } });
+        if ("error" in r) return fail(r.error);
+        const { error: err } = await supabase.auth.setSession(r);
+        if (err) return fail("Sign-in failed. Please try again.");
+      }
+      goToWorkspace();
+    } catch {
+      fail("Sign-in failed. Please check your connection and try again.");
     }
-    setBusy(false);
+  }
+
+  async function checkUsername(raw: string) {
+    const username = raw.trim().toLowerCase();
+    if (!/^[a-z0-9_]{3,30}$/.test(username) || checked?.username === username) return;
+    try {
+      const { taken } = await usernameTaken({ data: { username } });
+      setChecked({ username, taken });
+      if (taken) setError("That username is already taken");
+      else setError((prev) => (prev === "That username is already taken" ? null : prev));
+    } catch {
+      /* submit checks again */
+    }
   }
 
   async function onSignUp(e: FormEvent<HTMLFormElement>) {
@@ -69,19 +101,23 @@ function AuthPage() {
     if (!parsed.success) return setError(parsed.error.issues[0]?.message ?? "Please check the form");
     setBusy(true);
     setError(null);
-    const { taken } = await usernameTaken({ data: { username: parsed.data.username } });
-    if (taken) {
+    try {
+      const taken = checked?.username === parsed.data.username
+        ? checked.taken
+        : (await usernameTaken({ data: { username: parsed.data.username } })).taken;
+      if (taken) return fail("That username is already taken");
+      const { data, error: err } = await supabase.auth.signUp({
+        email: parsed.data.email,
+        password: parsed.data.password,
+        options: { emailRedirectTo: window.location.origin + "/auth", data: { username: parsed.data.username } },
+      });
+      if (err) return fail(err.message);
+      if (data.session) return goToWorkspace();
+      setSent(parsed.data.email);
       setBusy(false);
-      return setError("That username is already taken");
+    } catch {
+      fail("Sign-up failed. Please check your connection and try again.");
     }
-    const { data, error: err } = await supabase.auth.signUp({
-      email: parsed.data.email,
-      password: parsed.data.password,
-      options: { emailRedirectTo: window.location.origin + "/auth", data: { username: parsed.data.username } },
-    });
-    setBusy(false);
-    if (err) return setError(err.message);
-    if (!data.session) setSent(parsed.data.email);
   }
 
   return (
@@ -139,7 +175,7 @@ function AuthPage() {
               ) : (
                 <form onSubmit={onSignUp} className="mt-[clamp(0.75rem,2.2vh,1.25rem)] space-y-[clamp(0.45rem,1.3vh,0.75rem)]">
                   <label className="block text-xs text-muted-foreground">Username
-                    <input name="username" autoComplete="username" className={`${field} mt-1.5`} placeholder="jane_doe" />
+                    <input name="username" autoComplete="username" onBlur={(e) => void checkUsername(e.currentTarget.value)} className={`${field} mt-1.5`} placeholder="jane_doe" />
                   </label>
                   <label className="block text-xs text-muted-foreground">Email
                     <input name="email" type="email" autoComplete="email" className={`${field} mt-1.5`} placeholder="jane@company.com" />

@@ -155,9 +155,9 @@ function RootComponent() {
       <motion.div
         key={pathname}
         className="h-dvh w-full"
-        initial={firstRender.current ? false : { opacity: 0, filter: "blur(10px)", scale: 1.015 }}
+        initial={firstRender.current ? false : { opacity: 0, filter: "blur(4px)", scale: 1.01 }}
         animate={{ opacity: 1, filter: "blur(0px)", scale: 1 }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
       >
         <Outlet />
       </motion.div>
@@ -167,7 +167,7 @@ function RootComponent() {
         className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-px origin-left bg-primary"
         initial={firstRender.current ? false : { scaleX: 0, opacity: 1 }}
         animate={{ scaleX: 1, opacity: 0 }}
-        transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
+        transition={{ duration: 0.4, ease: [0.76, 0, 0.24, 1] }}
       />
       <Toaster />
       <CircleCursor />
