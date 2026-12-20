@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { DemoHint, useDemoGuide } from "@/components/demo/DemoGuide";
 import { useApi } from "@/lib/api-client";
 import { AI_DISCLAIMER, type ApiDocument, type Review, type ReviewStatus } from "@/lib/documind-api";
 
@@ -85,6 +86,14 @@ export function InsightsPanel({ docs, onActivity }: { docs: ApiDocument[]; onAct
   const api = useApi();
   const ready = docs.filter((doc) => doc.status === "ready");
   const [view, setView] = useState<View>("analyze");
+  // Demo tour: open the Insights tab the current step describes.
+  const guide = useDemoGuide();
+  const tourView = guide?.step?.insightsView;
+  useEffect(() => {
+    if (!tourView) return;
+    setView(tourView);
+    setOpenId(null);
+  }, [tourView, guide?.step]);
   const [analyzeId, setAnalyzeId] = useState("");
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [focus, setFocus] = useState("");
@@ -296,6 +305,7 @@ export function InsightsPanel({ docs, onActivity }: { docs: ApiDocument[]; onAct
             <p className="text-[11px] leading-relaxed text-muted-foreground">
               Get a structured summary, key points, figures, obligations and risks for one document. Results wait for your review before they become reports.
             </p>
+            <DemoHint id="analyze" n={4}>Choose a document, then click “Analyse document”. The result appears in Reviews.</DemoHint>
             <select value={analyzeId} onChange={(event) => setAnalyzeId(event.target.value)} aria-label="Document to analyse" className={selectClass}>
               <option value="">{ready.length || uploaded.length ? "Choose a document…" : "No documents yet: upload one below"}</option>
               {ready.length > 0 && (
@@ -346,6 +356,7 @@ export function InsightsPanel({ docs, onActivity }: { docs: ApiDocument[]; onAct
         {view === "compare" && (
           <>
             <p className="text-[11px] leading-relaxed text-muted-foreground">Pick 2–5 documents to compare side by side: workspace documents, uploaded files, or both.</p>
+            <DemoHint id="compare" n={5}>Prepared pairs: the 2025 + 2026 Brightline agreements, or the 2026 agreement + Halcyon data policy (add that sample first).</DemoHint>
             <ul className="space-y-1">
               {ready.length === 0 && uploaded.length === 0 && <li className="text-[11px] text-muted-foreground">No documents yet: upload files below.</li>}
               {[...ready, ...uploaded].map((doc) => {
@@ -395,6 +406,7 @@ export function InsightsPanel({ docs, onActivity }: { docs: ApiDocument[]; onAct
 
         {view === "reviews" && !open && (
           <>
+            <DemoHint id="reviews" n={6}>Open a result to Approve, Request changes or Reject it. Approved results download as PDF or Word.</DemoHint>
             {progress}
             {reviews.isLoading && <p className="text-[11px] text-muted-foreground">Loading…</p>}
             {reviews.data?.length === 0 && (

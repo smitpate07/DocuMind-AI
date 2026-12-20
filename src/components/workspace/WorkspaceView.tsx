@@ -5,6 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeft,
+  CircleHelp,
   CloudUpload,
   FilePlus2,
   Files,
@@ -19,6 +20,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import { useEffect, useRef, useState, type DragEvent, type FormEvent } from "react";
+import { DemoHint, useDemoGuide } from "@/components/demo/DemoGuide";
 import { LogoMark } from "@/components/site/Logo";
 import { ParticleBackground } from "@/components/site/ParticleBackground";
 import { AiKeyDialog } from "@/components/workspace/AiKeyDialog";
@@ -62,6 +64,12 @@ export function WorkspaceView() {
   const [openingChat, setOpeningChat] = useState(false);
   const [tab, setTab] = useState<WorkspaceTab>("docs");
   const input = useRef<HTMLInputElement>(null);
+  // Demo tour: show the panel each step talks about (on small screens only one panel is visible).
+  const guide = useDemoGuide();
+  const tourTab = guide?.step?.tab;
+  useEffect(() => {
+    if (tourTab) setTab(tourTab);
+  }, [tourTab, guide?.step]);
 
   const documents = useQuery({
     queryKey: ["documents"],
@@ -222,7 +230,7 @@ export function WorkspaceView() {
 
   const docsPanel = (
     <section className="flex min-h-0 flex-col gap-3">
-      <div className="glass shrink-0 rounded-2xl bg-background/35 p-3">
+      <div data-tour="upload" className="glass shrink-0 rounded-2xl bg-background/35 p-3">
         <div className="mb-2 flex items-center gap-2 px-1 text-xs font-medium">
           <CloudUpload className="h-4 w-4 text-primary" /> Upload Documents
           {upload.isPending && <Loader2 className="ml-auto h-3.5 w-3.5 animate-spin text-primary" />}
@@ -248,6 +256,9 @@ export function WorkspaceView() {
           <input ref={input} type="file" multiple accept={ACCEPT.join(",")} className="hidden" onChange={(event) => { add(event.target.files); event.target.value = ""; }} />
         </div>
         {demo && pendingSamples.length > 0 && (
+          <DemoHint id="upload" n={1} className="mt-2">Click a sample below to add it. It's processed like a real upload, then appears in Explore Documents.</DemoHint>
+        )}
+        {demo && pendingSamples.length > 0 && (
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <span className="text-[10px] text-muted-foreground">Try the upload flow:</span>
             {pendingSamples.map((sample) => (
@@ -268,7 +279,7 @@ export function WorkspaceView() {
         {notice && <p className="mt-2 text-xs text-destructive">{notice}</p>}
       </div>
 
-      <div className="glass flex min-h-0 flex-1 flex-col rounded-2xl bg-background/35">
+      <div data-tour="documents" className="glass flex min-h-0 flex-1 flex-col rounded-2xl bg-background/35">
         <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
           <span className="flex items-center gap-2 text-xs font-medium"><Files className="h-3.5 w-3.5 text-chart-5" /> Explore Documents</span>
           <span className="font-mono text-[10px] text-muted-foreground">{docs.length} total</span>
@@ -277,6 +288,7 @@ export function WorkspaceView() {
           <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search your documents" aria-label="Search documents" className="w-full rounded-full border border-input bg-background/30 py-2 pl-9 pr-3 text-xs outline-hidden backdrop-blur-md focus:border-primary/60" />
         </label>
+        <DemoHint id="documents" n={2} className="mx-3 -mt-1 mb-2">Click ⋯ on a file to open the original, add it to a collection or delete it.</DemoHint>
         <DocumentList
           docs={docs}
           query={query}
@@ -381,6 +393,7 @@ export function WorkspaceView() {
           ))
         )}
       </div>
+      <DemoHint id="ask" n={3} className="mx-3 mb-2">Click a sample question or type your own. Answers cite the file and page: hover a citation to read the passage.</DemoHint>
       <form onSubmit={ask} className="flex shrink-0 items-center gap-2 border-t border-border p-3">
         <input value={q} onChange={(event) => setQ(event.target.value)} maxLength={4000} placeholder={scopeReady ? (scopedCollection ? `Ask about “${scopedCollection.name}”…` : "Ask a question…") : scopedCollection ? "No processed documents in this collection yet" : "Upload a document to start asking"} aria-label="Question" className="min-w-0 flex-1 rounded-full border border-input bg-background/35 px-4 py-2.5 text-sm outline-hidden focus:border-primary/60" />
         <button type="submit" disabled={asking || !q.trim()} aria-label="Send question" className="glow-border flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/15 transition-colors hover:bg-primary/25 disabled:opacity-50">
@@ -434,10 +447,16 @@ export function WorkspaceView() {
             {connected ? "AI engine connected · answers cite their sources" : documents.isError ? "AI engine unreachable" : "Connecting to the AI engine…"}
           </div>
         )}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 sm:gap-4">
+          {guide && (
+            <button type="button" onClick={guide.startTour} aria-label="How this demo works" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground">
+              <CircleHelp className="h-3.5 w-3.5 text-chart-5" /> <span className="max-lg:hidden">How this demo works</span>
+            </button>
+          )}
           <Link to="/welcome" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"><ArrowLeft className="h-3.5 w-3.5" /> <span className="max-sm:hidden">Back to</span> Welcome</Link>
           {demo ? (
             <Link
+              data-tour="signup"
               to={user ? "/workspace" : "/auth"}
               className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-primary/20"
             >
@@ -462,8 +481,8 @@ export function WorkspaceView() {
         <div className={`min-h-0 ${tab === "docs" ? "grid" : "hidden"} lg:grid`}>{docsPanel}</div>
         <div className={`min-h-0 flex-col gap-2 ${tab === "ask" || tab === "insights" ? "flex" : "hidden"} lg:flex`}>
           {rightSwitch}
-          <div className={`min-h-0 flex-1 ${tab === "insights" ? "hidden" : "grid"}`}>{askPanel}</div>
-          <div className={`min-h-0 flex-1 ${tab === "insights" ? "grid" : "hidden"}`}><InsightsPanel docs={docs} /></div>
+          <div data-tour="ask" className={`min-h-0 flex-1 ${tab === "insights" ? "hidden" : "grid"}`}>{askPanel}</div>
+          <div data-tour="insights" className={`min-h-0 flex-1 ${tab === "insights" ? "grid" : "hidden"}`}><InsightsPanel docs={docs} /></div>
         </div>
       </main>
     </div>

@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { pageHead } from "@/components/site/meta";
+import { DemoGuideProvider } from "@/components/demo/DemoGuide";
 import { WorkspaceView } from "@/components/workspace/WorkspaceView";
 import { ApiClientProvider } from "@/lib/api-client";
 import { createDemoClient } from "@/lib/demo/demo-client";
@@ -21,7 +22,9 @@ function DemoPage() {
   return (
     <QueryClientProvider client={queryClient}>
       <ApiClientProvider client={client}>
-        <WorkspaceView />
+        <DemoGuideProvider>
+          <WorkspaceView />
+        </DemoGuideProvider>
       </ApiClientProvider>
     </QueryClientProvider>
   );
