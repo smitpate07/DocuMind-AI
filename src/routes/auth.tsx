@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, Loader2, MailCheck } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { z } from "zod";
@@ -123,6 +123,10 @@ function AuthPage() {
   return (
     <div className="relative isolate flex h-dvh w-full flex-col overflow-hidden">
       <ParticleBackground />
+      {/* Replaces the form the instant the user submits; on error it fades away and the form, still filled in, is back. */}
+      <AnimatePresence>
+        {busy && <AuthProgress label={mode === "signin" ? "Signing you in…" : "Creating your account…"} />}
+      </AnimatePresence>
       <header className="relative z-10 flex h-16 shrink-0 items-center justify-between px-5 sm:px-8 lg:px-12">
         <Link to="/" className="flex items-center gap-2.5" aria-label="DocuMind AI home">
           <LogoMark />
@@ -206,5 +210,23 @@ function SubmitButton({ busy, label }: { busy: boolean; label: string }) {
       className="mt-1 flex w-full items-center justify-center gap-2 rounded-full bg-primary py-[clamp(0.6rem,1.5vh,0.8rem)] text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60">
       {busy && <Loader2 className="h-4 w-4 animate-spin" />} {label}
     </button>
+  );
+}
+
+function AuthProgress({ label }: { label: string }) {
+  return (
+    <motion.div
+      role="status"
+      aria-live="polite"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.15 }}
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-background/90 backdrop-blur-xl"
+    >
+      <LogoMark className="h-12 w-12" />
+      <Loader2 className="h-5 w-5 animate-spin text-primary" />
+      <p className="font-display text-sm font-light tracking-wide text-muted-foreground">{label}</p>
+    </motion.div>
   );
 }
