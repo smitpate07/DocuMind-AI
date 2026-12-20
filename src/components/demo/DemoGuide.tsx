@@ -1,6 +1,7 @@
 // Guidance for the public /demo: numbered inline hints in each panel and a step-by-step tour that highlights
 // each area. Only DemoPage mounts DemoGuideProvider, so in the signed-in workspace useDemoGuide() is null and
-// DemoHint renders nothing. The tour runs once per browser on its own; the header button replays it.
+// DemoHint renders nothing. Every visit starts fresh: the tour opens on its own and hidden tips come back, matching
+// the demo data, which also resets on each visit. The header button replays the tour.
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from "react";
@@ -67,9 +68,6 @@ const DEMO_TOUR: DemoTourStep[] = [
   },
 ];
 
-const TOUR_SEEN_KEY = "documind-demo-tour-seen";
-const HINTS_HIDDEN_KEY = "documind-demo-hints-hidden";
-
 type DemoGuide = {
   step: DemoTourStep | null;
   startTour: () => void;
@@ -84,55 +82,24 @@ export function useDemoGuide() {
   return useContext(DemoGuideContext);
 }
 
-function readStorage(key: string): string | null {
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-function writeStorage(key: string, value: string) {
-  try {
-    window.localStorage.setItem(key, value);
-  } catch {
-    /* storage blocked: the guide still works for this visit */
-  }
-}
-
 export function DemoGuideProvider({ children }: { children: ReactNode }) {
   const [index, setIndex] = useState<number | null>(null);
-  const [hidden, setHidden] = useState<string[]>(() => {
-    try {
-      const parsed: unknown = JSON.parse(readStorage(HINTS_HIDDEN_KEY) ?? "[]");
-      return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
-    } catch {
-      return [];
-    }
-  });
+  const [hidden, setHidden] = useState<string[]>([]);
 
-  // First visit: start once the workspace has laid out, so the first highlight lands in the right place.
+  // Every visit: start once the workspace has laid out, so the first highlight lands in the right place.
   useEffect(() => {
-    if (readStorage(TOUR_SEEN_KEY)) return;
     const timer = setTimeout(() => setIndex(0), 700);
     return () => clearTimeout(timer);
   }, []);
 
-  const close = useCallback(() => {
-    writeStorage(TOUR_SEEN_KEY, "1");
-    setIndex(null);
-  }, []);
+  const close = useCallback(() => setIndex(null), []);
 
   const guide = useMemo<DemoGuide>(
     () => ({
       step: index === null ? null : DEMO_TOUR[index] ?? null,
       startTour: () => setIndex(0),
       isHintHidden: (id) => hidden.includes(id),
-      hideHint: (id) =>
-        setHidden((current) => {
-          const next = current.includes(id) ? current : [...current, id];
-          writeStorage(HINTS_HIDDEN_KEY, JSON.stringify(next));
-          return next;
-        }),
+      hideHint: (id) => setHidden((current) => (current.includes(id) ? current : [...current, id])),
     }),
     [index, hidden],
   );
