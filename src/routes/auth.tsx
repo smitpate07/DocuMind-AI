@@ -258,7 +258,7 @@ function BackendNotice({ status, onRetry }: { status: Exclude<BackendStatus, "ch
         <p className="font-medium text-foreground">{down ? "The DocuMind backend is down" : "The DocuMind backend is having problems"}</p>
         <p className="mt-0.5 text-muted-foreground">
           {down
-            ? "You can still sign in, but uploading and exploring documents, Ask AI, and Insights & Reports won't work until it's back."
+            ? "You can still sign in, but Ask AI and Insights & Reports won't work until it's back."
             : "You can still sign in, but some features may not work right now."}
         </p>
       </div>
