@@ -16,6 +16,11 @@ COPY --from=build /venv /venv
 COPY --chown=app:app alembic.ini ./
 COPY --chown=app:app alembic ./alembic
 COPY --chown=app:app app ./app
+# ECS mounts an empty volume on /tmp (the root filesystem is read-only). On Fargate that volume is owned
+# by root unless the image declares the path as a VOLUME: then it keeps the ownership set here, so the
+# non-root user can write temp files (Celery's prefork pool needs them to start).
+RUN chown app:app /tmp && chmod 1777 /tmp
+VOLUME ["/tmp"]
 USER 10001
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*", "--no-server-header"]
