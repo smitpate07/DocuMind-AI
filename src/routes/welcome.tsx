@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Code2, House, Info, Layers, Mail, Sparkles, Workflow } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Code2, House, Info, Mail, Sparkles, Workflow } from "lucide-react";
 import { LogoMark } from "@/components/site/Logo";
 import { ParticleBackground } from "@/components/site/ParticleBackground";
 import { pageHead } from "@/components/site/meta";
@@ -12,7 +12,6 @@ export const Route = createFileRoute("/welcome")({
 
 const EXPLORE = [
   { to: "/", label: "Home", icon: House },
-  { to: "/product", label: "Product Overview", icon: Layers },
   { to: "/features", label: "Features", icon: Sparkles },
   { to: "/how-it-works", label: "How It Works", icon: Workflow },
   { to: "/about", label: "About", icon: Info },
