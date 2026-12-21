@@ -163,6 +163,9 @@ function TourOverlay({ index, onBack, onNext, onClose }: { index: number; onBack
     const settle = setTimeout(measure, 160);
     const observer = new ResizeObserver(measure);
     observer.observe(document.body);
+    // The panels stay usable during the tour, so the target can change size (e.g. once the sample is added).
+    const target = document.querySelector(`[data-tour="${step.target}"]`);
+    if (target) observer.observe(target);
     window.addEventListener("resize", measure);
     return () => {
       cancelAnimationFrame(frame);
@@ -174,6 +177,9 @@ function TourOverlay({ index, onBack, onNext, onClose }: { index: number; onBack
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Leave keys to whatever is using them: a menu or dialog that handled Escape, a field being typed in.
+      if (e.defaultPrevented) return;
+      if (e.key !== "Escape" && e.target instanceof Element && e.target.closest("input, textarea, select, [role=menu]")) return;
       if (e.key === "Escape") onClose();
       else if (e.key === "ArrowRight") onNext();
       else if (e.key === "ArrowLeft" && index > 0) onBack();
@@ -202,13 +208,14 @@ function TourOverlay({ index, onBack, onNext, onClose }: { index: number; onBack
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.2 }}
-      className="fixed inset-0 z-[70]"
+      // Below menus and dialogs (z-50), so ones opened from a highlighted panel are not dimmed or covered.
+      className="pointer-events-none fixed inset-0 z-40"
       role="dialog"
-      aria-modal="true"
+      aria-modal={!step.target}
       aria-label="Demo tour"
     >
-      {/* Click shield: the page stays still while the tour is open. */}
-      <div className="absolute inset-0" onClick={(e) => e.stopPropagation()} />
+      {/* Click shield for the welcome card only: every other step asks the visitor to click in the page. */}
+      {!step.target && <div data-testid="tour-shield" className="pointer-events-auto absolute inset-0" />}
       {rect ? (
         <motion.div
           className="pointer-events-none absolute rounded-2xl ring-2 ring-primary/80"
@@ -225,7 +232,7 @@ function TourOverlay({ index, onBack, onNext, onClose }: { index: number; onBack
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.2 }}
-        className="glow-border absolute rounded-2xl bg-background/95 p-4 shadow-2xl backdrop-blur-xl"
+        className="glow-border pointer-events-auto absolute rounded-2xl bg-background/95 p-4 shadow-2xl backdrop-blur-xl"
         style={{ ...style, width: cardW }}
       >
         <div className="flex items-start justify-between gap-3">
