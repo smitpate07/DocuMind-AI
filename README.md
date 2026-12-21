@@ -1,76 +1,98 @@
 # DocuMind AI – Unlocking Document Intelligence
 
-**DocuMind AI lets you talk to your documents.** Upload PDFs, Word files or text files, then:
+![frontend: React 19, TypeScript](https://img.shields.io/badge/frontend-React%2019%20%7C%20TypeScript-0969da)
+![backend: FastAPI, Python 3.12+](https://img.shields.io/badge/backend-FastAPI%20%7C%20Python%203.12%2B-2ea44f)
+![auth: Supabase](https://img.shields.io/badge/auth-Supabase-2ea44f)
+![database: PostgreSQL, pgvector](https://img.shields.io/badge/database-PostgreSQL%20%7C%20pgvector-0969da)
+![queue: Redis, Celery](https://img.shields.io/badge/queue-Redis%20%7C%20Celery-d73a49)
+![AI: Gemini, OpenAI](https://img.shields.io/badge/AI-Gemini%20%7C%20OpenAI-8250df)
+![cloud: AWS ECS Fargate](https://img.shields.io/badge/cloud-AWS%20ECS%20Fargate-232f3e)
+![infrastructure: Terraform, Docker](https://img.shields.io/badge/infrastructure-Terraform%20%7C%20Docker-8250df)
+![CI/CD: GitHub Actions](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-ff9900)
 
-- 💬 **Ask questions** in plain English and get answers that point to the exact file and page they came from.
-- 📝 **Summarise** a long document into its key points, people, dates, figures, obligations and risks.
-- ⚖️ **Compare** 2 to 5 documents side by side to see what they have in common and where they differ.
+**Talk to your documents.** Upload PDFs, Word or text files, then ask questions, summarise or compare them. Every answer cites the file and page it came from.
 
-Summaries and comparisons are checked by you before they're final. You can then download them as PDF or Word reports.
+## The problem it solves
 
-## Who it's for
+- **Finding facts in long documents is slow.** Ctrl+F only finds exact words. DocuMind searches by meaning *and* keyword.
+- **AI chatbots make things up.** DocuMind answers only from your files, cites every point, and says when nothing supports an answer.
+- **Comparing versions by hand misses changes.** DocuMind lists what's shared, different and unique across 2–5 documents.
+- **Unchecked AI output is risky.** A person approves each summary or comparison before it becomes a PDF or Word report.
+- **Confidential files need privacy.** Each user sees only their own data, and AI keys stay in the browser.
 
-| If you work in… | DocuMind AI helps you… |
+Useful for legal, finance, HR, research, purchasing and compliance teams.
+
+## Microservices architecture
+
+![DocuMind AI architecture, animated: Click (React) → Sign-in (Supabase) → API (FastAPI) → Background jobs (Redis, Celery) → Store & search (Postgres, S3) → AI answer (Gemini, OpenAI), streamed back with citations. Backend on AWS: CloudFront, load balancer, ECS Fargate, ElastiCache, Auto Scaling, RDS, S3, Secrets Manager, ECR, CloudWatch, IAM, VPC; deployed by GitHub Actions](docs/images/launch-workspace-flow.svg)
+
+Lights go **red** (waiting) → **yellow** (working) → **green** (done). Green arrows are requests, yellow are background jobs, red sends signed-out users to sign in. The orange box is AWS.
+
+## Services and why each is needed
+
+| Service | Why it's needed |
 |---|---|
-| **Legal** | Find a clause across many contracts ("What's the notice period?"), or compare two versions of an agreement. |
-| **Finance** | Pull the key figures and risks out of a long report, or compare this year's report with last year's. |
-| **HR** | Answer policy questions about leave, travel or expenses straight from the handbook, with the page to prove it. |
-| **Research** | Group papers into a collection, ask questions across them, and summarise each one. |
-| **Purchasing** | Compare supplier proposals on price, terms and commitments, and share a reviewed report. |
-| **Compliance** | Spot obligations and risks, with a person approving every report and every answer traceable to its source. |
+| **Website** (React, TypeScript, TanStack, Tailwind on Lovable) | The workspace users upload, chat and review in. |
+| **Supabase Auth** | Sign-in and signed tokens, so the API knows whose data to show. |
+| **API** (FastAPI) | Single entry point: checks tokens, saves uploads, searches, streams answers. Stateless, so it scales out. |
+| **Ingest worker** (Celery) | Reads, splits and indexes files in the background, so uploads return instantly. |
+| **LLM worker** (Celery) | Writes summaries and comparisons on its own queue, so long AI jobs never block indexing. |
+| **AI model** (Gemini or OpenAI) | Creates vectors and writes answers. Users bring their own key; it's never stored. |
+| **PostgreSQL + pgvector** | One database for meaning search, keyword search, chats and reports. |
+| **Redis** | Job queue, rate limits and cache. Memory-only, so job data never hits disk. |
+| **Amazon S3** | Stores original files, private and encrypted. |
+| **CloudFront** | Free HTTPS address for the API; the browser can't call plain HTTP. No caching. |
+| **Load Balancer** (internal) | Sends traffic only to healthy API copies; not reachable from the internet. |
+| **ECS Fargate** | Runs the API and both workers as containers, no servers to manage, auto-rollback on bad deploys. |
+| **ECR** | Stores the versioned Docker image that ECS runs. |
+| **RDS / ElastiCache** | Managed PostgreSQL and Redis-compatible Valkey, with backups and patching. |
+| **Secrets Manager** | Injects passwords and keys at start-up, so none live in code. |
+| **Auto Scaling + CloudWatch** | Logs, plus scaling the API on CPU and workers on queue length. |
+| **IAM + VPC** | Least-privilege roles and a private network that keeps data off the internet. |
+| **Terraform + GitHub Actions** | Infrastructure as code; tests and deploys via OIDC, with no stored AWS keys. |
 
-## What you can do
+## Local setup
 
-- **Ask questions:** answers use only your documents, never outside knowledge. Every point shows its source, and you're told when no source supports an answer. You can search everything or just one collection, and your past chats are saved.
-- **Summarise:** get a clear, structured summary of any document.
-- **Compare:** see similarities, differences and points unique to each document. Add a focus, such as "pricing", if you like.
-- **Review and download:** approve a summary or comparison, ask for changes, or reject it. Approved ones download as PDF or Word.
-- **Stay organised:** files uploaded together are kept together as a collection.
-- **See your usage:** a simple dashboard shows your documents, questions and activity.
-- **Keep it private:** your documents and chats are visible only to your account.
+Needs Docker, Python 3.12+, Node.js and `make` (Windows: `winget install ezwinports.make`, use Git Bash).
 
-## How it works
+```bash
+git clone <this-repo-url> && cd DocuMind-AI
+make setup          # Postgres + Redis in Docker, Python env, packages, .env, tables, website packages
+```
 
-![How DocuMind AI works: you use the website, which signs you in and sends requests to the DocuMind backend; the backend uses an AI model and keeps your data private](docs/images/architecture.svg)
+In `backend/.env`, set `SUPABASE_URL` to the `VITE_SUPABASE_URL` from the root `.env`. To run without an AI key, set `LLM_PROVIDER=fake` and `EMBEDDING_PROVIDER=fake`.
 
-Follow the numbers in the picture:
+Then run each in its own terminal:
 
-1. **You** open the DocuMind website in your browser.
-2. **You sign in**, so only you can see your documents.
-3. **The website sends your request** (an upload, a question, a summary) to the DocuMind backend in the cloud.
-4. **Slower work goes into a queue.** Reading a new file or writing a summary happens in the background, so the website stays quick. The *Reader* makes each file searchable, and the *Analyst* writes summaries and comparisons.
-5. **The AI model writes the answer** using only the relevant passages from your files, and everything is saved in your private storage.
+```bash
+make dev-api        # http://localhost:8000/docs
+make dev-worker
+make dev-frontend   # http://localhost:8080
+```
 
-### What happens when you click "Launch Workspace"
+Run tests with `make test`.
 
-![Animated flow: Click (React, TypeScript) → Sign-in check (Supabase) → API (FastAPI, Python) → Background jobs (Redis, Celery) → Store and search (Postgres, S3) → AI answer (Gemini, OpenAI), with the answer streamed back to the browser with citations. Each stage's light turns red, yellow, then green](docs/images/launch-workspace-flow.svg)
+## AWS setup
 
-Each stage's light goes **red** (waiting) → **yellow** (working) → **green** (done). Green arrows are requests and answers, yellow arrows are background jobs, and the red path shows that anyone who isn't signed in is sent to the sign-in page.
+Costs about **$200–250/month** at dev sizes. `make tf-destroy` removes everything. Needs an AWS account, AWS CLI, Terraform 1.6+ and Docker.
 
-### Built with
+1. Create a private S3 bucket for Terraform state. In `backend/deploy/terraform/envs/dev/`, copy `backend.hcl.example` → `backend.hcl` and set `bucket`.
+2. Copy `terraform.tfvars.example` → `terraform.tfvars` and set `supabase_url` and `cors_origins` (your Lovable URL).
+3. Create the infrastructure: `make tf-init && make tf-plan && make tf-apply`.
+4. Optional: in the Secrets Manager secret named by `make tf-output` → `llm_secret_name`, add `SUPABASE_SERVICE_ROLE_KEY`.
+5. Build, push and deploy: `make ship`. It runs the database migration and rolls back if the services are unhealthy.
+6. In Lovable, set `VITE_DOCUMIND_API_URL` to `api_url` from `make tf-output`.
 
-The same parts as in the picture, with the technology behind each:
+To deploy from GitHub instead, run the `backend-deploy` workflow. For day-to-day work, use `make status`, `make logs-api` and `make rollback`. Full details are in [backend/README.md](backend/README.md).
 
-| Part | What it does | Technology |
-|---|---|---|
-| Website | What you see and click | React, TypeScript, TanStack, Tailwind CSS, hosted on Lovable |
-| Sign-in | Accounts and secure login | Supabase Auth |
-| API | Receives requests, searches, answers | Python, FastAPI |
-| Job queue | Lines up background work | Redis |
-| Reader & Analyst | Read files; write summaries and comparisons | Celery workers |
-| AI model | Writes answers and summaries | Google Gemini |
-| Database | Text, search index, chats and reports | PostgreSQL with pgvector |
-| File storage | Your original files | Amazon S3 (or any S3-compatible storage) |
-| Hosting | Runs the backend in the cloud | Docker containers on AWS ECS Fargate, set up with Terraform |
+## Project folders
 
-### Project folders
-
-| Folder | What's inside |
+| Folder | Contents |
 |---|---|
-| `src/` | The website |
-| `backend/` | The backend: API, workers, database setup and cloud deployment |
-| `docs/` | The architecture picture and the Supabase table scripts |
-| `Makefile` | Shortcut commands to run and deploy (`make help` lists them) |
+| `src/` | Website |
+| `backend/` | API, workers, migrations, AWS deployment |
+| `Makefile` | All commands (`make help`) |
 
-To run it on your own computer, see [backend/README.md](backend/README.md). Developers can find every API endpoint on the website's **API Docs** page.
+## Website
 
+🌐 **Website:** [documind360.lovable.app](https://documind360.lovable.app)
