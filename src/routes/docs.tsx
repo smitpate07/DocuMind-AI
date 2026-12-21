@@ -137,7 +137,7 @@ function ApiDocs() {
   const isHealth = group.name === "Health";
 
   return (
-    <PageFrame index="07" eyebrow="API Docs">
+    <PageFrame index="05" eyebrow="API Docs">
       <div className="grid h-full grid-rows-[auto_auto_minmax(0,1fr)] gap-[2vh] lg:grid-cols-[0.85fr_1.6fr] lg:grid-rows-1 lg:gap-8">
         <div className="flex min-h-0 flex-col gap-[2vh]">
           <div>

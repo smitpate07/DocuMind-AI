@@ -71,7 +71,7 @@ function HowItWorks() {
   const progress = step / (STEPS.length - 1);
 
   return (
-    <PageFrame index="04" eyebrow="How It Works">
+    <PageFrame index="03" eyebrow="How It Works">
       <div className="flex h-full flex-col justify-between gap-[3vh]">
         <div className="flex flex-col gap-[1.6vh]">
           <div className="flex flex-wrap gap-2" role="tablist" aria-label="Workflow">

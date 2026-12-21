@@ -40,7 +40,7 @@ function Features() {
   const f = FEATURES[i] ?? FEATURES[0]!;
 
   return (
-    <PageFrame index="03" eyebrow="Features">
+    <PageFrame index="02" eyebrow="Features">
       <div className="grid h-full grid-rows-[auto_minmax(0,1fr)] gap-[2.5vh] lg:grid-cols-[0.9fr_1.4fr] lg:grid-rows-1 lg:gap-10">
         <div className="glass relative hidden min-h-0 overflow-hidden rounded-3xl p-[clamp(1.25rem,4vh,2.75rem)] lg:flex lg:flex-col">
           <AnimatePresence mode="wait">
