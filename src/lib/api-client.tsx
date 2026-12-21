@@ -12,6 +12,8 @@ export type DemoExtras = {
   pendingSamples: () => { id: string; filename: string }[];
   /** "Upload" one sample document: it goes through queued -> processing -> ready like a real upload. */
   addSample: (id: string) => Promise<void>;
+  /** Take added samples out again, so they are back in pendingSamples. */
+  resetSamples: () => void;
   /** Link to the sample file's text, so visitors can check the answers against it. */
   sampleUrl: (documentId: string) => string | null;
 };

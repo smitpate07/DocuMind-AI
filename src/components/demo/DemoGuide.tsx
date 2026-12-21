@@ -32,7 +32,7 @@ const DEMO_TOUR: DemoTourStep[] = [
     target: "documents",
     tab: "docs",
     title: "2 · Explore your documents",
-    body: "Two sample contracts are already here, grouped in a collection. Search by name, or click ⋯ on a file to open the original, add it to a collection or delete it.",
+    body: "Two sample contracts are grouped in a collection, and the sample you add appears here too. Search by name, or click ⋯ on a file to open the original, add it to a collection or delete it.",
   },
   {
     target: "ask",
@@ -70,6 +70,8 @@ const DEMO_TOUR: DemoTourStep[] = [
 
 type DemoGuide = {
   step: DemoTourStep | null;
+  /** The visitor did what this step asked: move on, if the tour is still on it. */
+  completeStep: (target: DemoTourTarget) => void;
   isHintHidden: (id: string) => boolean;
   hideHint: (id: string) => void;
 };
@@ -96,6 +98,7 @@ export function DemoGuideProvider({ children }: { children: ReactNode }) {
   const guide = useMemo<DemoGuide>(
     () => ({
       step: index === null ? null : DEMO_TOUR[index] ?? null,
+      completeStep: (target) => setIndex((i) => (i !== null && DEMO_TOUR[i]?.target === target ? i + 1 : i)),
       isHintHidden: (id) => hidden.includes(id),
       hideHint: (id) => setHidden((current) => (current.includes(id) ? current : [...current, id])),
     }),

@@ -168,6 +168,12 @@ export function createDemoClient(): DocuMindClient {
     collections = collections.filter((c) => c.document_ids.length > 0);
   };
 
+  function removeDocument(id: string) {
+    docs.delete(id);
+    collections.forEach((c) => (c.document_ids = c.document_ids.filter((d) => d !== id)));
+    dropEmptyCollections();
+  }
+
   /** Prepared questions answerable right now in this scope: all their documents are ready and in scope. */
   function answerable(collectionId: string | null): ChatEntry[] {
     const ready = readyIds();
@@ -228,6 +234,9 @@ export function createDemoClient(): DocuMindClient {
       if (!fixture || docs.has(id)) return;
       await latency();
       docs.set(id, { doc: toDocument(fixture, "queued"), addedAt: Date.now() });
+    },
+    resetSamples() {
+      fixtures.documents.filter((d) => !d.initial).forEach((d) => removeDocument(d.id));
     },
     sampleUrl: (documentId) => fixtureById.get(documentId)?.sample_path ?? null,
   };
@@ -357,9 +366,7 @@ export function createDemoClient(): DocuMindClient {
     },
     async deleteDocument(id) {
       await latency();
-      docs.delete(id);
-      collections.forEach((c) => (c.document_ids = c.document_ids.filter((d) => d !== id)));
-      dropEmptyCollections();
+      removeDocument(id);
     },
     async reprocessDocument(id) {
       await latency();

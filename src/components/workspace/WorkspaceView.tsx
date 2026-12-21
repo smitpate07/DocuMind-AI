@@ -69,6 +69,14 @@ export function WorkspaceView() {
   useEffect(() => {
     if (tourTab) setTab(tourTab);
   }, [tourTab, guide?.step]);
+  // Arriving at the "Add a document" step, also with Back: offer the sample again so the step can be done.
+  const onUploadStep = guide?.step?.target === "upload";
+  useEffect(() => {
+    if (!onUploadStep || !demo) return;
+    demo.resetSamples();
+    queryClient.invalidateQueries({ queryKey: ["documents"] });
+    queryClient.invalidateQueries({ queryKey: ["collections"] });
+  }, [onUploadStep, demo, queryClient]);
 
   const documents = useQuery({
     queryKey: ["documents"],
@@ -223,6 +231,7 @@ export function WorkspaceView() {
     mutationFn: (id: string) => demo!.addSample(id),
     onSuccess: () => {
       setNotice(null);
+      guide?.completeStep("upload");
       queryClient.invalidateQueries({ queryKey: ["documents"] });
     },
   });
