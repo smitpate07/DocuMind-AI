@@ -35,6 +35,8 @@ supabase/
 .claude
 .env.local
 .env
-docs
+# docs/images is tracked: the site imports from it, so the build needs it.
+docs/*
+!docs/images/
 #backend/tests/
 backend/deploy/terraform/envs/dev/.terraform.lock.hcl
