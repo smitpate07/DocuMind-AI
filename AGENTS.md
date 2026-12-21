@@ -34,3 +34,5 @@ use the editor.
 - Home "Get Started" is a transparent Link positioned in % over the image's button (coords in src/routes/index.tsx) — image stays the real visual.
 - Page transitions live in __root.tsx (motion.div keyed by pathname) — one place for all routes.
 - Contact form inserts into public.contact_submissions (anon insert-only RLS) — owner reads in Cloud.
+- Signed-in pages live under src/routes/_authenticated/ (client-only gate → /auth); /workspace is one of them.
+- Username sign-in resolves email server-side (src/lib/auth.functions.ts) so emails never reach the browser; usernames live in public.profiles, filled by a signup trigger.

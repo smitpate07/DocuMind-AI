@@ -1,0 +1,64 @@
+HALCYON LOGISTICS LTD
+DATA HANDLING AND RETENTION POLICY
+
+Policy reference: HL-POL-007
+Version 3.1 — effective 1 January 2026
+Owner: Priya Raman, Data Protection Officer
+Approved by: Executive Risk Committee, 9 December 2025
+
+This sample document is fictional. It was written for the DocuMind AI demo. Any resemblance to real companies or people is coincidental.
+
+1. PURPOSE AND SCOPE
+
+1.1 This policy sets out how Halcyon Logistics Ltd ("Halcyon") classifies, stores, shares, retains and deletes information.
+1.2 It applies to all employees, contractors and third-party vendors that handle Halcyon information, in any format and on any system.
+
+2. DATA CLASSIFICATION
+
+2.1 All Halcyon information must be given one of four classifications:
+- Public: approved for release to anyone, such as published price lists and press releases.
+- Internal: for use within Halcyon only, such as internal procedures and staff directories.
+- Confidential: could harm Halcyon or its customers if disclosed, such as customer contracts, shipment records and pricing.
+- Restricted: the most sensitive information, such as personal data of customers and staff, payment card data and security credentials.
+2.2 Shipment-tracking data that includes recipient names or addresses is classified as Restricted.
+
+3. STORAGE AND LOCATION
+
+3.1 Confidential and Restricted information must be stored only on systems approved by the IT Security team.
+3.2 Restricted information must be encrypted at rest and in transit.
+3.3 Confidential and Restricted information must be stored and processed only within the UK or the European Economic Area (EEA), unless the Data Protection Officer has approved a transfer in writing.
+
+4. VENDOR REQUIREMENTS
+
+4.1 Any vendor that processes Confidential or Restricted information on Halcyon's behalf must have a written contract that includes, as a minimum, the requirements in this section.
+4.2 Breach notification: the vendor must notify Halcyon of any security incident or personal data breach within 48 hours of becoming aware of it.
+4.3 Security assurance: the vendor must hold a current ISO 27001 certification or provide an independent SOC 2 Type II report every year.
+4.4 Sub-processors: the vendor must obtain Halcyon's prior written approval before engaging any new sub-processor that will handle Restricted information, and must give at least 30 days' notice of any change.
+4.5 Deletion on exit: when the contract ends, the vendor must return or delete all Halcyon information within 30 days and provide a written certificate of deletion.
+4.6 Artificial intelligence: vendors must not use Halcyon information to train or improve artificial-intelligence or machine-learning models without the written approval of the Data Protection Officer.
+4.7 Contracts that do not meet these requirements may only be signed with a documented risk acceptance from the Executive Risk Committee.
+
+5. RETENTION SCHEDULE
+
+5.1 Halcyon keeps information only for as long as it is needed. The minimum and maximum retention periods are:
+- Shipment and customs records: 7 years from the date of shipment.
+- Customer contact details: 3 years after the last business activity with the customer.
+- Staff HR records: 6 years after employment ends.
+- CCTV footage from depots: 30 days, unless needed for an active investigation.
+- Vendor contracts: 6 years after the contract ends.
+5.2 At the end of its retention period, information must be securely deleted or anonymised within 90 days.
+
+6. INCIDENT RESPONSE
+
+6.1 Staff must report any suspected data breach to the IT Service Desk immediately and in any case within 4 hours.
+6.2 The Data Protection Officer decides whether a breach must be reported to the Information Commissioner's Office. Reportable breaches must be reported within 72 hours of Halcyon becoming aware of them.
+
+7. RESPONSIBILITIES
+
+7.1 The Data Protection Officer owns this policy, approves exceptions, and reports on compliance to the Executive Risk Committee every quarter.
+7.2 Procurement must check every new or renewed vendor contract against section 4 before it is signed.
+7.3 Line managers must make sure their teams complete data-handling training every year.
+
+8. REVIEW
+
+8.1 This policy is reviewed at least once a year, or sooner if the law or Halcyon's business changes significantly. The next review is due by 31 December 2026.

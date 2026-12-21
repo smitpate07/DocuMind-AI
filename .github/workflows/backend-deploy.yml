@@ -1,0 +1,52 @@
+# Manual deploy to AWS ECS Fargate: build -> push to ECR -> backend/deploy/ecs/deploy.sh
+# (new task revisions -> database migration -> services, with automatic rollback if unhealthy).
+#
+# Uses GitHub OIDC (no stored AWS keys). The GitHub environment named below must define these variables:
+#   AWS_ROLE_ARN    terraform output github_deploy_role_arn
+#   AWS_REGION      e.g. us-east-1
+#   ECS_CLUSTER     terraform output cluster_name
+#   ECR_REPOSITORY  terraform output ecr_repository_url
+name: backend-deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        type: choice
+        options: [dev]
+        default: dev
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    concurrency: deploy-${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - uses: aws-actions/amazon-ecr-login@v2
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: backend
+          platforms: linux/amd64
+          push: true
+          tags: ${{ vars.ECR_REPOSITORY }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Deploy to ECS
+        run: bash backend/deploy/ecs/deploy.sh "${{ vars.ECS_CLUSTER }}" "${{ vars.ECR_REPOSITORY }}:${{ github.sha }}" "${{ vars.AWS_REGION }}"

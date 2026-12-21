@@ -1,0 +1,2 @@
+# Copy to backend.hcl (gitignored) and set your state bucket. `make tf-init` reads it.
+bucket = "documind-tfstate-<aws-account-id>"

@@ -1,241 +1,98 @@
-# DocuMind AI
-
-# Build a Premium Interactive Website – DocuMind AI
-
-Create a premium,high-end, visually sophisticated, interactive website for a product named **DocuMind AI – Unlocking Document Intelligence**.
-
-Reference website: https://adgonline.in/
-
-Use the reference website for inspiration regarding its interactive experience, navigation patterns, visual presentation, and page transitions. Do not copy its branding, content, or exact design. Create an original and more modern experience for DocuMind AI.
-
-## 1. MAIN LANDING PAGE – MOST IMPORTANT
-
-I am providing an image that must be used as the primary hero design for the homepage.
-
-**IMPORTANT: Use my uploaded image as the actual main-page visual. Do not replace it with AI-generated images, stock images, or alternative illustrations.**
-
-The image contains:
-- DocuMind AI branding.
-- Document intelligence tagline.
-- Glowing AI brain visualization.
-- Floating document interfaces.
-- Get Started call-to-action.
-
-### Hero layout requirements
-
-- Make the hero section occupy 100% of the browser viewport.
-- Use a dark navy/black technology-inspired background.
-- Display the uploaded image prominently, preserving its original proportions.
-- Do not stretch, distort, or crop important elements of the image.
-- Maintain the visual balance between the left-side branding and right-side AI brain.
-- Make the overall presentation look premium, futuristic, and enterprise-grade.
-- Add subtle ambient lighting and elegant animation around the hero experience without distracting from the original image.
-- Do not duplicate the text or branding already included in the image.
-
-### Get Started interaction
-
-The Get Started button shown in the uploaded image must be functional.
-
-Since the button is part of the image, create a real clickable HTML button positioned precisely over the visible Get Started button.
-
-Alternatively, recreate the button as a live HTML element while maintaining the exact visual appearance and placement of the original.
-
-On clicking Get Started:
-- Navigate to a separate application page.
-- Use a smooth, professional page transition.
-- Do not simply scroll to another section.
-- Use proper URL routing so users can navigate directly to the destination page.
-
-## 2. WEBSITE NAVIGATION – INSPIRED BY ADG ONLINE
-
-Create an elegant, minimal navigation experience.
-
-The navigation should be visible without overpowering the main hero image.
-
-Include:
-- Home
-- Product
-- Features
-- How It Works
-- About
-- Contact
-
-Use an elegant menu interaction, such as an animated expandable navigation panel or a sophisticated full-screen menu.
-
-When a user clicks a navigation item, open its corresponding dedicated page.
-
-Do not make navigation dependent on scrolling.
-
-## 3. ADDITIONAL WEBSITE PAGES
-
-Build a complete multi-page website with the following routes:
-
-**Home – /**
-
-The full-screen hero experience using my uploaded image.
-
-**Product – /product**
-
-Introduce DocuMind AI and explain its document intelligence capabilities.
-
-**Features – /features**
-
-Showcase capabilities using interactive visual cards and elegant animations.
-
-Potential features:
-- Intelligent Document Processing
-- AI-Powered Document Understanding
-- Information Extraction
-- Semantic Search
-- Document Summarization
-- Knowledge Retrieval
-- Context-Aware Question Answering
-
-**How It Works – /how-it-works**
-
-Create an interactive workflow demonstrating:
-
-1. Upload Documents
-2. AI Processes Documents
-3. Extract and Understand Information
-4. Ask Questions
-5. Receive Intelligent Answers
-
-Use animated workflow elements and connecting lines.
-
-**About – /about**
-
-Introduce the vision and purpose behind DocuMind AI.
-
-**Contact – /contact**
-
-Create a professional contact page with a functional contact form.
-
-## 4. GET STARTED – APPLICATION EXPERIENCE
-
-Create a separate application interface at:
-
-/workspace
-
-This should look like a professional AI document intelligence platform.
-
-Include:
-- Document upload interface.
-- Drag-and-drop upload area.
-- Supported file format indicators (PDF, DOCX, TXT).
-- Uploaded document list.
-- AI-powered document search.
-- Question-and-answer interface.
-- Document processing status.
-
-Use a clean, modern SaaS dashboard design.
-
-The application interface should be visually consistent with the main website while having its own functional workspace layout.
-
-Do not pretend that AI document processing works if no backend or AI integration is connected. Prepare the UI for future API integration.
-
-## 5. VISUAL DESIGN AND ANIMATIONS
-
-Design direction:
-
-- Premium enterprise AI product.
-- Dark navy and midnight-blue backgrounds.
-- Cyan and electric-blue highlights.
-- Subtle purple lighting.
-- Glassmorphism used selectively.
-- Thin glowing borders.
-- Sophisticated typography.
-- Smooth micro-interactions.
-- Elegant page transitions.
-- Professional iconography.
-
-Avoid:
-- Generic SaaS templates.
-- Excessive gradients.
-- Overcrowded layouts.
-- Cartoon-style illustrations.
-- Excessive glowing effects.
-- Unnecessary text.
-- Generic stock photography.
-
-Every page should feel intentionally designed.
-
-## 6. CRITICAL REQUIREMENT – NO SCROLLING ANYWHERE
-
-This is a strict requirement.
-
-I do NOT want a traditional scrolling website.
-
-Implement the following:
-
-- No vertical scrolling on any page.
-- No horizontal scrolling.
-- No oversized sections extending beyond the viewport.
-- No unnecessary content below the visible screen.
-- No browser scrollbar.
-- All primary content must fit within 100vh.
-- Use responsive layouts that adapt to different screen sizes.
-- Support desktop screens at 90%, 100%, and 110% browser zoom as much as reasonably possible.
-- Use internal navigation to move between pages instead of scrolling.
-- If a page has multiple content panels, use tabs, interactive cards, modals, or page transitions instead of creating long sections.
-
-Do not solve overflow issues by simply hiding important content. Properly resize and reposition elements.
-
-## 7. FUNCTIONALITY AND NAVIGATION
-
-All navigation items, buttons, cards, and interactive elements must work.
-
-Requirements:
-- Get Started navigates to /workspace.
-- Logo navigates to the homepage.
-- Navigation items open their respective routes.
-- Provide a clear Home or Back navigation option on internal pages.
-- Browser back and forward buttons must work.
-- Direct URL access to individual pages must work.
-- Use smooth transitions between pages.
-- Avoid dead buttons and placeholder links.
-
-## 8. RESPONSIVE DESIGN
-
-The experience must work across:
-- Desktop monitors.
-- Laptops.
-- Tablets.
-- Mobile devices.
-
-Preserve the hero image's proportions and visual hierarchy. On smaller screens, intelligently rearrange the layout without introducing page scrolling.
-
-## 9. FINAL QUALITY EXPECTATIONS
-
-The finished website should feel like a premium, custom-built AI technology product rather than a generic website template.
-
-Prioritize:
-1. My uploaded hero image as the homepage's main visual.
-2. A completely non-scrollable experience.
-3. Functional Get Started navigation.
-4. Multiple dedicated pages.
-5. Smooth and sophisticated interactions.
-6. Consistent design across the entire website.
-
-**IMPORTANT: Build the actual working website, not just a static design or homepage mockup. Implement all requested routes and navigation functionality.**
-
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/b025c9fe-88bc-4d19-a12d-eb86444d3403).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+# DocuMind AI – Unlocking Document Intelligence
+
+![frontend: React 19, TypeScript](https://img.shields.io/badge/frontend-React%2019%20%7C%20TypeScript-0969da)
+![backend: FastAPI, Python 3.12+](https://img.shields.io/badge/backend-FastAPI%20%7C%20Python%203.12%2B-2ea44f)
+![auth: Supabase](https://img.shields.io/badge/auth-Supabase-2ea44f)
+![database: PostgreSQL, pgvector](https://img.shields.io/badge/database-PostgreSQL%20%7C%20pgvector-0969da)
+![queue: Redis, Celery](https://img.shields.io/badge/queue-Redis%20%7C%20Celery-d73a49)
+![AI: Gemini, OpenAI](https://img.shields.io/badge/AI-Gemini%20%7C%20OpenAI-8250df)
+![cloud: AWS ECS Fargate](https://img.shields.io/badge/cloud-AWS%20ECS%20Fargate-232f3e)
+![infrastructure: Terraform, Docker](https://img.shields.io/badge/infrastructure-Terraform%20%7C%20Docker-8250df)
+![CI/CD: GitHub Actions](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-ff9900)
+
+**Talk to your documents.** Upload PDFs, Word or text files, then ask questions, summarise or compare them. Every answer cites the file and page it came from.
+
+## The problem it solves
+
+- **Finding facts in long documents is slow.** Ctrl+F only finds exact words. DocuMind searches by meaning *and* keyword.
+- **AI chatbots make things up.** DocuMind answers only from your files, cites every point, and says when nothing supports an answer.
+- **Comparing versions by hand misses changes.** DocuMind lists what's shared, different and unique across 2–5 documents.
+- **Unchecked AI output is risky.** A person approves each summary or comparison before it becomes a PDF or Word report.
+- **Confidential files need privacy.** Each user sees only their own data, and AI keys stay in the browser.
+
+Useful for legal, finance, HR, research, purchasing and compliance teams.
+
+## Microservices architecture
+
+![DocuMind AI architecture, animated: Click (React) → Sign-in (Supabase) → API (FastAPI) → Background jobs (Redis, Celery) → Store & search (Postgres, S3) → AI answer (Gemini, OpenAI), streamed back with citations. Backend on AWS: CloudFront, load balancer, ECS Fargate, ElastiCache, Auto Scaling, RDS, S3, Secrets Manager, ECR, CloudWatch, IAM, VPC; deployed by GitHub Actions](docs/images/launch-workspace-flow.svg)
+
+Lights go **red** (waiting) → **yellow** (working) → **green** (done). Green arrows are requests, yellow are background jobs, red sends signed-out users to sign in. The orange box is AWS.
+
+## Services and why each is needed
+
+| Service | Why it's needed |
+|---|---|
+| **Website** (React, TypeScript, TanStack, Tailwind on Lovable) | The workspace users upload, chat and review in. |
+| **Supabase Auth** | Sign-in and signed tokens, so the API knows whose data to show. |
+| **API** (FastAPI) | Single entry point: checks tokens, saves uploads, searches, streams answers. Stateless, so it scales out. |
+| **Ingest worker** (Celery) | Reads, splits and indexes files in the background, so uploads return instantly. |
+| **LLM worker** (Celery) | Writes summaries and comparisons on its own queue, so long AI jobs never block indexing. |
+| **AI model** (Gemini or OpenAI) | Creates vectors and writes answers. Users bring their own key; it's never stored. |
+| **PostgreSQL + pgvector** | One database for meaning search, keyword search, chats and reports. |
+| **Redis** | Job queue, rate limits and cache. Memory-only, so job data never hits disk. |
+| **Amazon S3** | Stores original files, private and encrypted. |
+| **CloudFront** | Free HTTPS address for the API; the browser can't call plain HTTP. No caching. |
+| **Load Balancer** (internal) | Sends traffic only to healthy API copies; not reachable from the internet. |
+| **ECS Fargate** | Runs the API and both workers as containers, no servers to manage, auto-rollback on bad deploys. |
+| **ECR** | Stores the versioned Docker image that ECS runs. |
+| **RDS / ElastiCache** | Managed PostgreSQL and Redis-compatible Valkey, with backups and patching. |
+| **Secrets Manager** | Injects passwords and keys at start-up, so none live in code. |
+| **Auto Scaling + CloudWatch** | Logs, plus scaling the API on CPU and workers on queue length. |
+| **IAM + VPC** | Least-privilege roles and a private network that keeps data off the internet. |
+| **Terraform + GitHub Actions** | Infrastructure as code; tests and deploys via OIDC, with no stored AWS keys. |
+
+## Local setup
+
+Needs Docker, Python 3.12+, Node.js and `make` (Windows: `winget install ezwinports.make`, use Git Bash).
+
+```bash
+git clone <this-repo-url> && cd DocuMind-AI
+make setup          # Postgres + Redis in Docker, Python env, packages, .env, tables, website packages
 ```
+
+In `backend/.env`, set `SUPABASE_URL` to the `VITE_SUPABASE_URL` from the root `.env`. To run without an AI key, set `LLM_PROVIDER=fake` and `EMBEDDING_PROVIDER=fake`.
+
+Then run each in its own terminal:
+
+```bash
+make dev-api        # http://localhost:8000/docs
+make dev-worker
+make dev-frontend   # http://localhost:8080
+```
+
+Run tests with `make test`.
+
+## AWS setup
+
+Costs about **$200–250/month** at dev sizes. `make tf-destroy` removes everything. Needs an AWS account, AWS CLI, Terraform 1.6+ and Docker.
+
+1. Create a private S3 bucket for Terraform state. In `backend/deploy/terraform/envs/dev/`, copy `backend.hcl.example` → `backend.hcl` and set `bucket`.
+2. Copy `terraform.tfvars.example` → `terraform.tfvars` and set `supabase_url` and `cors_origins` (your Lovable URL).
+3. Create the infrastructure: `make tf-init && make tf-plan && make tf-apply`.
+4. Optional: in the Secrets Manager secret named by `make tf-output` → `llm_secret_name`, add `SUPABASE_SERVICE_ROLE_KEY`.
+5. Build, push and deploy: `make ship`. It runs the database migration and rolls back if the services are unhealthy.
+6. In Lovable, set `VITE_DOCUMIND_API_URL` to `api_url` from `make tf-output`.
+
+To deploy from GitHub instead, run the `backend-deploy` workflow. For day-to-day work, use `make status`, `make logs-api` and `make rollback`. Full details are in [backend/README.md](backend/README.md).
+
+## Project folders
+
+| Folder | Contents |
+|---|---|
+| `src/` | Website |
+| `backend/` | API, workers, migrations, AWS deployment |
+| `Makefile` | All commands (`make help`) |
+
+## Website
+
+🌐 **Website:** [documind360.lovable.app](https://documind360.lovable.app)

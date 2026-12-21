@@ -1,0 +1,1007 @@
+{
+  "model": "Demo · precomputed sample output",
+  "documents": [
+    {
+      "id": "demo-doc-msa-2025",
+      "filename": "brightline-msa-2025.txt",
+      "sample_path": "/demo/samples/brightline-msa-2025.txt",
+      "size_bytes": 5231,
+      "page_count": 2,
+      "chunk_count": 6,
+      "initial": true
+    },
+    {
+      "id": "demo-doc-msa-2026",
+      "filename": "brightline-msa-2026-amended.txt",
+      "sample_path": "/demo/samples/brightline-msa-2026-amended.txt",
+      "size_bytes": 6052,
+      "page_count": 2,
+      "chunk_count": 7,
+      "initial": true
+    },
+    {
+      "id": "demo-doc-policy",
+      "filename": "halcyon-data-handling-policy.txt",
+      "sample_path": "/demo/samples/halcyon-data-handling-policy.txt",
+      "size_bytes": 4347,
+      "page_count": 2,
+      "chunk_count": 5,
+      "initial": false
+    }
+  ],
+  "collections": [
+    {
+      "id": "demo-col-brightline",
+      "name": "Brightline agreement (2025 & 2026)",
+      "document_ids": [
+        "demo-doc-msa-2025",
+        "demo-doc-msa-2026"
+      ]
+    }
+  ],
+  "analyses": {
+    "demo-doc-msa-2025": {
+      "title": "Brightline–Halcyon Master Services Agreement (2025)",
+      "summary": "A 24-month master services agreement under which Brightline Cloud Services hosts its shipment-tracking platform for Halcyon Logistics from 1 March 2025. Halcyon pays a fixed USD 18,500 per month, payable within 45 days, with annual increases capped at 5%. Brightline commits to 99.5% monthly availability, with service credits capped at 25% of the monthly fee. Customer data stays in the EU (Frankfurt), and breaches must be notified within 72 hours. Halcyon may terminate for convenience on 60 days' notice but pays a 3-month early termination fee during the initial term. After exit, data is exported within 30 days and deleted within 60 days. Liability is capped at 12 months of fees.",
+      "document_type": "Contract (master services agreement)",
+      "key_points": [
+        "Initial term of 24 months from 1 March 2025, auto-renewing for 12-month periods unless 90 days' notice is given.",
+        "Fixed fee of USD 18,500 per month; annual increases capped at 5%.",
+        "Invoices payable within 45 days; late interest of 1.5% per month.",
+        "99.5% monthly availability target; credits of 5% per 0.5% shortfall, capped at 25%.",
+        "Customer data stored and processed in Frankfurt; no transfer outside the EU without consent.",
+        "Personal data breaches notified within 72 hours.",
+        "Sub-processors notified 30 days in advance, with no right to object.",
+        "Termination for convenience on 60 days' notice, with a 3-month fee during the initial term.",
+        "Liability capped at fees paid in the previous 12 months.",
+        "Governed by the laws of England and Wales."
+      ],
+      "entities": [
+        {
+          "name": "Brightline Cloud Services Inc.",
+          "type": "organisation",
+          "role": "Vendor"
+        },
+        {
+          "name": "Halcyon Logistics Ltd",
+          "type": "organisation",
+          "role": "Customer"
+        },
+        {
+          "name": "Daniel Okafor",
+          "type": "person",
+          "role": "Signatory for Brightline (Chief Revenue Officer)"
+        },
+        {
+          "name": "Marta Lindqvist",
+          "type": "person",
+          "role": "Signatory for Halcyon (Head of Procurement)"
+        },
+        {
+          "name": "Frankfurt, Germany",
+          "type": "location",
+          "role": "Data centre location"
+        }
+      ],
+      "dates_and_figures": [
+        {
+          "label": "Signed",
+          "value": "14 February 2025",
+          "page": 1
+        },
+        {
+          "label": "Effective date",
+          "value": "1 March 2025",
+          "page": 1
+        },
+        {
+          "label": "Initial term",
+          "value": "24 months",
+          "page": 1
+        },
+        {
+          "label": "Monthly fee",
+          "value": "USD 18,500",
+          "page": 1
+        },
+        {
+          "label": "Annual increase cap",
+          "value": "5%",
+          "page": 1
+        },
+        {
+          "label": "Payment terms",
+          "value": "45 days",
+          "page": 1
+        },
+        {
+          "label": "Availability target",
+          "value": "99.5%",
+          "page": 1
+        },
+        {
+          "label": "Breach notification",
+          "value": "72 hours",
+          "page": 1
+        },
+        {
+          "label": "Early termination fee",
+          "value": "3 months of fees",
+          "page": 2
+        },
+        {
+          "label": "Data deletion after exit",
+          "value": "60 days",
+          "page": 2
+        }
+      ],
+      "obligations_or_actions": [
+        "Halcyon must give 90 days' notice before the end of a term to stop auto-renewal.",
+        "Halcyon must pay invoices within 45 days.",
+        "Brightline must give 30 days' notice of new sub-processors.",
+        "Brightline must notify personal data breaches within 72 hours.",
+        "Brightline must make data available for export within 30 days of termination and delete it within 60 days."
+      ],
+      "risks": [
+        {
+          "risk": "Breach notification window (72 hours) is longer than many internal policies allow.",
+          "severity": "high",
+          "page": 1
+        },
+        {
+          "risk": "No right to object to new sub-processors; notice only.",
+          "severity": "medium",
+          "page": 1
+        },
+        {
+          "risk": "Data deletion takes up to 60 days, with no certificate of deletion.",
+          "severity": "medium",
+          "page": 2
+        },
+        {
+          "risk": "Service credits are the sole remedy for availability failures above the 95% threshold.",
+          "severity": "medium",
+          "page": 1
+        },
+        {
+          "risk": "No restriction on using customer data for AI or machine-learning training.",
+          "severity": "medium",
+          "page": 2
+        }
+      ],
+      "open_questions": [
+        "Schedule A (service description) is referenced but not included.",
+        "Does 'without undue delay' in clause 5.4 imply a shorter practical deadline?",
+        "Are backups covered by the 60-day deletion commitment?"
+      ],
+      "source_documents": [
+        {
+          "label": "D1",
+          "id": "demo-doc-msa-2025",
+          "filename": "brightline-msa-2025.txt"
+        }
+      ]
+    },
+    "demo-doc-msa-2026": {
+      "title": "Brightline–Halcyon Amended and Restated MSA (2026)",
+      "summary": "An amended and restated agreement that replaces the 2025 MSA from 1 January 2027 for a 36-month term. The monthly fee drops to USD 16,900, payment terms tighten to 30 days, and annual increases are limited to the lower of 3% or UK CPI. The availability target rises to 99.9%, with credits of 5% per 0.1% shortfall up to 30%. Data protection is materially stronger: breach notice within 24 hours with a full report in 48 hours, annual SOC 2 Type II reports, a ban on using customer data for AI training, and deletion including backups within 30 days with a certificate. Liability is capped at 18 months of fees, and uncapped for data breaches caused by gross negligence. Termination for convenience now needs 90 days' notice, with a 2-month early termination fee.",
+      "document_type": "Contract (amended and restated master services agreement)",
+      "key_points": [
+        "Replaces agreement BCS-HL-2025-014; initial term of 36 months from 1 January 2027.",
+        "Fixed fee of USD 16,900 per month; increases limited to the lower of 3% or UK CPI.",
+        "Invoices payable within 30 days; late interest of 1% per month.",
+        "99.9% availability target; credits of 5% per 0.1% shortfall, capped at 30%.",
+        "24/7 premium support with a 30-minute first response for Priority 1 incidents.",
+        "Breach notification within 24 hours and a full incident report within 48 hours.",
+        "45 days' notice of new sub-processors, with a right to object on data-protection grounds.",
+        "Customer data must not be used to train AI or machine-learning models.",
+        "Liability capped at 18 months of fees; uncapped for data breaches caused by gross negligence.",
+        "Data deleted, including backups, within 30 days after export, with a certificate of deletion."
+      ],
+      "entities": [
+        {
+          "name": "Brightline Cloud Services Inc.",
+          "type": "organisation",
+          "role": "Vendor"
+        },
+        {
+          "name": "Halcyon Logistics Ltd",
+          "type": "organisation",
+          "role": "Customer"
+        },
+        {
+          "name": "Daniel Okafor",
+          "type": "person",
+          "role": "Signatory for Brightline (Chief Revenue Officer)"
+        },
+        {
+          "name": "Marta Lindqvist",
+          "type": "person",
+          "role": "Signatory for Halcyon (Head of Procurement)"
+        },
+        {
+          "name": "Frankfurt, Germany",
+          "type": "location",
+          "role": "Primary data centre"
+        },
+        {
+          "name": "Dublin, Ireland",
+          "type": "location",
+          "role": "Encrypted backup location"
+        }
+      ],
+      "dates_and_figures": [
+        {
+          "label": "Signed",
+          "value": "20 November 2026",
+          "page": 1
+        },
+        {
+          "label": "Restatement date",
+          "value": "1 January 2027",
+          "page": 1
+        },
+        {
+          "label": "Initial term",
+          "value": "36 months",
+          "page": 1
+        },
+        {
+          "label": "Monthly fee",
+          "value": "USD 16,900",
+          "page": 1
+        },
+        {
+          "label": "Annual increase cap",
+          "value": "Lower of 3% or UK CPI",
+          "page": 1
+        },
+        {
+          "label": "Payment terms",
+          "value": "30 days",
+          "page": 1
+        },
+        {
+          "label": "Availability target",
+          "value": "99.9%",
+          "page": 1
+        },
+        {
+          "label": "Breach notification",
+          "value": "24 hours (full report in 48 hours)",
+          "page": 2
+        },
+        {
+          "label": "Liability cap",
+          "value": "18 months of fees",
+          "page": 2
+        },
+        {
+          "label": "Early termination fee",
+          "value": "2 months of fees",
+          "page": 2
+        }
+      ],
+      "obligations_or_actions": [
+        "Halcyon must give 60 days' notice before the end of a term to stop auto-renewal.",
+        "Halcyon must pay invoices within 30 days.",
+        "Brightline must provide a SOC 2 Type II report every year and complete Halcyon's security questionnaire.",
+        "Brightline must give 45 days' notice of new sub-processors.",
+        "Brightline must provide up to 20 hours of free migration assistance on exit.",
+        "Brightline must certify deletion of all customer data, including backups."
+      ],
+      "risks": [
+        {
+          "risk": "Sub-processor objections only trigger good-faith discussion; Halcyon cannot block a sub-processor.",
+          "severity": "medium",
+          "page": 1
+        },
+        {
+          "risk": "Longer 36-month commitment reduces flexibility to switch vendors.",
+          "severity": "low",
+          "page": 1
+        },
+        {
+          "risk": "Payment terms shortened from 45 to 30 days; check that accounts payable can meet them.",
+          "severity": "low",
+          "page": 1
+        },
+        {
+          "risk": "Uncapped liability applies only to gross negligence or wilful misconduct, not ordinary negligence.",
+          "severity": "medium",
+          "page": 2
+        }
+      ],
+      "open_questions": [
+        "Is the route-forecasting module priced separately in Schedule A?",
+        "How is 'change in UK Consumer Prices Index' measured (which month's index)?",
+        "Does the AI training ban cover anonymised usage statistics under clause 7.2?"
+      ],
+      "source_documents": [
+        {
+          "label": "D1",
+          "id": "demo-doc-msa-2026",
+          "filename": "brightline-msa-2026-amended.txt"
+        }
+      ]
+    },
+    "demo-doc-policy": {
+      "title": "Halcyon Data Handling and Retention Policy (v3.1)",
+      "summary": "Halcyon Logistics' policy for classifying, storing, sharing, retaining and deleting information, effective 1 January 2026 and owned by the Data Protection Officer, Priya Raman. It defines four classifications (Public, Internal, Confidential, Restricted) and requires Confidential and Restricted data to stay in the UK or EEA. Vendors handling such data must notify breaches within 48 hours, provide ISO 27001 or annual SOC 2 Type II assurance, obtain prior approval for sub-processors handling Restricted data, delete data within 30 days of exit with a certificate, and not use Halcyon data for AI training without DPO approval. It also sets retention periods, from 30 days for CCTV to 7 years for shipment records.",
+      "document_type": "Policy",
+      "key_points": [
+        "Four data classifications; shipment data with recipient names or addresses is Restricted.",
+        "Confidential and Restricted data must stay in the UK or EEA unless the DPO approves a transfer.",
+        "Vendors must notify security incidents or breaches within 48 hours.",
+        "Vendors need ISO 27001 certification or an annual SOC 2 Type II report.",
+        "New sub-processors handling Restricted data need Halcyon's prior written approval and 30 days' notice.",
+        "Vendors must return or delete data within 30 days of contract end and certify deletion.",
+        "Vendors must not use Halcyon data for AI or ML training without DPO approval.",
+        "Non-compliant vendor contracts need a documented risk acceptance from the Executive Risk Committee.",
+        "Shipment and customs records are kept for 7 years; CCTV for 30 days.",
+        "Staff must report suspected breaches within 4 hours."
+      ],
+      "entities": [
+        {
+          "name": "Halcyon Logistics Ltd",
+          "type": "organisation",
+          "role": "Policy issuer"
+        },
+        {
+          "name": "Priya Raman",
+          "type": "person",
+          "role": "Data Protection Officer and policy owner"
+        },
+        {
+          "name": "Executive Risk Committee",
+          "type": "organisation",
+          "role": "Approves the policy and risk acceptances"
+        },
+        {
+          "name": "Information Commissioner's Office",
+          "type": "organisation",
+          "role": "Regulator for reportable breaches"
+        }
+      ],
+      "dates_and_figures": [
+        {
+          "label": "Effective date",
+          "value": "1 January 2026",
+          "page": 1
+        },
+        {
+          "label": "Approved",
+          "value": "9 December 2025",
+          "page": 1
+        },
+        {
+          "label": "Vendor breach notification",
+          "value": "48 hours",
+          "page": 1
+        },
+        {
+          "label": "Vendor deletion on exit",
+          "value": "30 days, with certificate",
+          "page": 1
+        },
+        {
+          "label": "Shipment and customs records",
+          "value": "7 years",
+          "page": 1
+        },
+        {
+          "label": "Customer contact details",
+          "value": "3 years after last activity",
+          "page": 1
+        },
+        {
+          "label": "CCTV footage",
+          "value": "30 days",
+          "page": 1
+        },
+        {
+          "label": "Deletion after retention ends",
+          "value": "Within 90 days",
+          "page": 2
+        },
+        {
+          "label": "Internal breach reporting",
+          "value": "4 hours",
+          "page": 2
+        },
+        {
+          "label": "Next policy review",
+          "value": "By 31 December 2026",
+          "page": 2
+        }
+      ],
+      "obligations_or_actions": [
+        "Procurement must check every new or renewed vendor contract against section 4 before signing.",
+        "Staff must report suspected breaches to the IT Service Desk within 4 hours.",
+        "The DPO must report compliance to the Executive Risk Committee every quarter.",
+        "Line managers must ensure annual data-handling training.",
+        "The policy must be reviewed by 31 December 2026."
+      ],
+      "risks": [
+        {
+          "risk": "Policy review is due by 31 December 2026; an overdue review weakens its authority.",
+          "severity": "medium",
+          "page": 2
+        },
+        {
+          "risk": "Sub-processor approval applies only to Restricted data; Confidential data has notice-only protection.",
+          "severity": "low",
+          "page": 1
+        }
+      ],
+      "open_questions": [
+        "Which systems are on the IT Security team's approved list?",
+        "Does 'return or delete' allow the vendor to choose, or does Halcyon decide?",
+        "How are risk acceptances recorded and reviewed?"
+      ],
+      "source_documents": [
+        {
+          "label": "D1",
+          "id": "demo-doc-policy",
+          "filename": "halcyon-data-handling-policy.txt"
+        }
+      ]
+    }
+  },
+  "comparisons": [
+    {
+      "document_ids": [
+        "demo-doc-msa-2025",
+        "demo-doc-msa-2026"
+      ],
+      "content": {
+        "title": "Brightline MSA: 2025 original vs 2026 amended",
+        "overview": "The 2026 amended agreement (D2) replaces the 2025 agreement (D1) and is more favourable to Halcyon on nearly every commercial and data-protection term. The monthly fee falls by USD 1,600, the availability target rises from 99.5% to 99.9%, and breach notification tightens from 72 hours to 24 hours. In exchange, Halcyon commits to a longer 36-month term and shorter 30-day payment terms. D2 also adds an AI-training ban, annual SOC 2 Type II reporting and certified deletion of backups.",
+        "similarities": [
+          "Same parties, signatories and governing law (England and Wales).",
+          "Customer data remains Halcyon's property and stays in the EU (Frankfurt).",
+          "Automatic 12-month renewals after the initial term.",
+          "Five-year confidentiality obligations after termination.",
+          "Data available for export within 30 days of termination."
+        ],
+        "differences": [
+          {
+            "aspect": "Initial term",
+            "values": {
+              "D1": "24 months from 1 March 2025",
+              "D2": "36 months from 1 January 2027"
+            }
+          },
+          {
+            "aspect": "Monthly fee",
+            "values": {
+              "D1": "USD 18,500",
+              "D2": "USD 16,900"
+            }
+          },
+          {
+            "aspect": "Annual increase cap",
+            "values": {
+              "D1": "5%",
+              "D2": "Lower of 3% or UK CPI"
+            }
+          },
+          {
+            "aspect": "Payment terms",
+            "values": {
+              "D1": "45 days, 1.5% monthly late interest",
+              "D2": "30 days, 1% monthly late interest"
+            }
+          },
+          {
+            "aspect": "Availability and credits",
+            "values": {
+              "D1": "99.5%; 5% per 0.5% shortfall, max 25%",
+              "D2": "99.9%; 5% per 0.1% shortfall, max 30%"
+            }
+          },
+          {
+            "aspect": "Breach notification",
+            "values": {
+              "D1": "Within 72 hours",
+              "D2": "Within 24 hours, full report in 48 hours"
+            }
+          },
+          {
+            "aspect": "Sub-processors",
+            "values": {
+              "D1": "30 days' notice",
+              "D2": "45 days' notice plus a right to object"
+            }
+          },
+          {
+            "aspect": "Liability cap",
+            "values": {
+              "D1": "12 months of fees",
+              "D2": "18 months of fees; uncapped for data breaches caused by gross negligence"
+            }
+          },
+          {
+            "aspect": "Termination for convenience",
+            "values": {
+              "D1": "60 days' notice, 3-month fee",
+              "D2": "90 days' notice, 2-month fee"
+            }
+          },
+          {
+            "aspect": "Data deletion on exit",
+            "values": {
+              "D1": "Within 60 days",
+              "D2": "Within 30 days, including backups, with certificate"
+            }
+          }
+        ],
+        "unique_points": {
+          "D1": [
+            "Customer may terminate if availability is below 95% for three consecutive months."
+          ],
+          "D2": [
+            "Route-forecasting module and 24/7 premium support.",
+            "Ban on using customer data for AI or machine-learning training.",
+            "Annual SOC 2 Type II report and security questionnaire.",
+            "Encrypted backups in Dublin.",
+            "Up to 20 hours of free migration assistance."
+          ]
+        },
+        "conclusion": "D2 is a clear improvement for Halcyon: lower cost, stronger service levels and much stronger data protection. The main trade-offs are the longer 36-month commitment, 90-day termination notice and faster payment terms. Before signing, confirm that the sub-processor objection right is enough for Halcyon's policy, and that accounts payable can meet 30-day terms.",
+        "source_documents": [
+          {
+            "label": "D1",
+            "id": "demo-doc-msa-2025",
+            "filename": "brightline-msa-2025.txt"
+          },
+          {
+            "label": "D2",
+            "id": "demo-doc-msa-2026",
+            "filename": "brightline-msa-2026-amended.txt"
+          }
+        ]
+      }
+    },
+    {
+      "document_ids": [
+        "demo-doc-msa-2026",
+        "demo-doc-policy"
+      ],
+      "content": {
+        "title": "Amended Brightline MSA vs Halcyon data handling policy",
+        "overview": "This comparison checks the 2026 amended agreement (D1) against the vendor requirements in Halcyon's Data Handling and Retention Policy (D2). D1 meets or exceeds most requirements: breach notification, security assurance, data location, deletion on exit and the AI-training ban. The one gap is sub-processors: the policy requires Halcyon's prior written approval for sub-processors handling Restricted data, while the agreement only gives a right to object followed by good-faith discussion.",
+        "similarities": [
+          "Both keep data within the EU/EEA (Frankfurt and Dublin are inside the EEA).",
+          "Both prohibit using Halcyon data for AI or machine-learning training.",
+          "Both require deletion within 30 days of exit with a written certificate.",
+          "Both require independent security assurance every year (SOC 2 Type II)."
+        ],
+        "differences": [
+          {
+            "aspect": "Breach notification",
+            "values": {
+              "D1": "24 hours, full report in 48 hours",
+              "D2": "Within 48 hours (requirement met)"
+            }
+          },
+          {
+            "aspect": "Sub-processors",
+            "values": {
+              "D1": "45 days' notice and a right to object; good-faith discussion",
+              "D2": "Prior written approval for Restricted data and 30 days' notice (gap)"
+            }
+          },
+          {
+            "aspect": "AI training",
+            "values": {
+              "D1": "Absolute ban",
+              "D2": "Allowed only with written DPO approval (requirement met)"
+            }
+          },
+          {
+            "aspect": "Deletion scope",
+            "values": {
+              "D1": "All customer data including backups, after the 30-day export period",
+              "D2": "Return or delete within 30 days of contract end"
+            }
+          }
+        ],
+        "unique_points": {
+          "D1": [
+            "Uncapped liability for data breaches caused by gross negligence.",
+            "20 hours of free migration assistance."
+          ],
+          "D2": [
+            "Retention schedule for Halcyon's own records.",
+            "Non-compliant contracts need Executive Risk Committee risk acceptance."
+          ]
+        },
+        "conclusion": "The amended agreement is close to fully compliant. Before signing, Procurement should either negotiate prior written approval for sub-processors that handle Restricted data, or record a risk acceptance with the Executive Risk Committee, as clause 4.7 of the policy requires. Also confirm that deletion within 30 days after the export period still satisfies the policy's 30 days from contract end.",
+        "source_documents": [
+          {
+            "label": "D1",
+            "id": "demo-doc-msa-2026",
+            "filename": "brightline-msa-2026-amended.txt"
+          },
+          {
+            "label": "D2",
+            "id": "demo-doc-policy",
+            "filename": "halcyon-data-handling-policy.txt"
+          }
+        ]
+      }
+    }
+  ],
+  "chats": [
+    {
+      "question": "What are the payment terms in the amended agreement?",
+      "keywords": [
+        "payment",
+        "invoice",
+        "pay",
+        "late",
+        "interest",
+        "fee",
+        "amended",
+        "2026",
+        "month",
+        "monthly",
+        "much"
+      ],
+      "document_ids": [
+        "demo-doc-msa-2026"
+      ],
+      "answer": "Under the amended agreement:\n\n• Halcyon pays a fixed fee of USD 16,900 per month [S1].\n• Invoices are issued monthly in advance and are payable within 30 days of the invoice date [S1].\n• Late payments accrue interest at 1% per month until paid [S1].\n• Brightline can raise fees once a year, limited to the lower of 3% or the change in UK CPI over the previous 12 months [S1].",
+      "citations": [
+        {
+          "document_id": "demo-doc-msa-2026",
+          "page": 1,
+          "snippet": "3.1 The Customer will pay a fixed fee of USD 16,900 per month for the Services. 3.2 Brightline may increase fees once per year... limited to the lower of 3% or the change in the UK Consumer Prices Index... 3.3 Invoices are issued monthly in advance and are payable within 30 days of the invoice date. 3.4 Late payments accrue interest at 1% per month"
+        }
+      ]
+    },
+    {
+      "question": "How did the fees and payment terms change between the 2025 and 2026 agreements?",
+      "keywords": [
+        "fee",
+        "fees",
+        "price",
+        "cost",
+        "payment",
+        "change",
+        "changed",
+        "compare",
+        "difference",
+        "2025",
+        "2026",
+        "increase",
+        "month",
+        "monthly",
+        "much",
+        "new",
+        "old",
+        "version"
+      ],
+      "document_ids": [
+        "demo-doc-msa-2025",
+        "demo-doc-msa-2026"
+      ],
+      "answer": "The 2026 agreement is cheaper but asks Halcyon to pay faster:\n\n• Monthly fee: down from USD 18,500 [S1] to USD 16,900 [S2], a saving of USD 1,600 per month.\n• Annual increases: capped at 5% in 2025 [S1], now limited to the lower of 3% or UK CPI [S2].\n• Payment terms: shortened from 45 days [S1] to 30 days [S2].\n• Late interest: reduced from 1.5% [S1] to 1% per month [S2].",
+      "citations": [
+        {
+          "document_id": "demo-doc-msa-2025",
+          "page": 1,
+          "snippet": "3.1 The Customer will pay a fixed fee of USD 18,500 per month... 3.2 ...Any increase is capped at 5%... 3.3 ...payable within 45 days of the invoice date. 3.4 Late payments accrue interest at 1.5% per month"
+        },
+        {
+          "document_id": "demo-doc-msa-2026",
+          "page": 1,
+          "snippet": "3.1 The Customer will pay a fixed fee of USD 16,900 per month... 3.2 ...limited to the lower of 3% or the change in the UK Consumer Prices Index... 3.3 ...payable within 30 days... 3.4 ...1% per month"
+        }
+      ]
+    },
+    {
+      "question": "Compare the uptime SLA and service credits in both versions.",
+      "keywords": [
+        "uptime",
+        "sla",
+        "availability",
+        "service",
+        "credit",
+        "credits",
+        "downtime",
+        "level",
+        "guarantee",
+        "guaranteed",
+        "down"
+      ],
+      "document_ids": [
+        "demo-doc-msa-2025",
+        "demo-doc-msa-2026"
+      ],
+      "answer": "The service levels are much stronger in the 2026 version:\n\n• Target: 99.5% monthly availability in 2025 [S1] vs 99.9% in 2026 [S2].\n• Credits: 5% of the monthly fee per full 0.5% below target, max 25% [S1], vs 5% per full 0.1% below target, max 30% [S2].\n• Maintenance: 5 business days' notice in 2025 [S1]; 10 business days and outside 06:00–22:00 UK time in 2026 [S2].\n• Exit right: termination if availability is below 95% for three consecutive months [S1], vs below 99% in any two months of a rolling six-month period [S2].",
+      "citations": [
+        {
+          "document_id": "demo-doc-msa-2025",
+          "page": 1,
+          "snippet": "4.1 Brightline will make the platform available at least 99.5% of the time... 4.2 ...5% of that month's fee for each full 0.5% below the target, up to a maximum of 25%... 4.3 ...below 95% in three consecutive months"
+        },
+        {
+          "document_id": "demo-doc-msa-2026",
+          "page": 1,
+          "snippet": "4.1 ...at least 99.9% of the time... announced 10 business days in advance and performed outside 06:00–22:00 UK time. 4.2 ...5% of that month's fee for each full 0.1% below the target, up to a maximum of 30%... 4.3 If availability falls below 99% in any two months within a rolling six-month period"
+        }
+      ]
+    },
+    {
+      "question": "Can Halcyon terminate early, and what would it cost?",
+      "keywords": [
+        "terminate",
+        "termination",
+        "early",
+        "cancel",
+        "exit",
+        "convenience",
+        "notice",
+        "cost",
+        "fee",
+        "contract",
+        "period",
+        "penalty"
+      ],
+      "document_ids": [
+        "demo-doc-msa-2025",
+        "demo-doc-msa-2026"
+      ],
+      "answer": "Yes, Halcyon can terminate for convenience under both versions:\n\n• 2025 agreement: 60 days' written notice, plus an early termination fee of 3 months of fees if this happens during the initial term [S1].\n• 2026 agreement: 90 days' written notice, plus an early termination fee of 2 months of fees during the initial term [S2].\n\nIn both versions Halcyon can also terminate without the fee for repeated availability failures [S1][S2], or for an unremedied material breach [S2].",
+      "citations": [
+        {
+          "document_id": "demo-doc-msa-2025",
+          "page": 2,
+          "snippet": "9.2 The Customer may terminate this Agreement for convenience by giving 60 days' written notice. If the Customer does so during the initial term, it will pay an early termination fee equal to 3 months of fees. 9.3 ...without an early termination fee if availability falls below 95%"
+        },
+        {
+          "document_id": "demo-doc-msa-2026",
+          "page": 2,
+          "snippet": "9.1 Either party may terminate... material breach... 9.2 The Customer may terminate this Agreement for convenience by giving 90 days' written notice... early termination fee equal to 2 months of fees. 9.3 ...without an early termination fee in the circumstances described in clause 4.3."
+        }
+      ]
+    },
+    {
+      "question": "What happens to our data when the contract ends?",
+      "keywords": [
+        "data",
+        "end",
+        "ends",
+        "exit",
+        "export",
+        "delete",
+        "deletion",
+        "return",
+        "after",
+        "termination"
+      ],
+      "document_ids": [
+        "demo-doc-msa-2025",
+        "demo-doc-msa-2026"
+      ],
+      "answer": "Under the 2025 agreement, Brightline makes your data available for export in CSV or JSON within 30 days, then deletes it within 60 days of termination [S1].\n\nThe 2026 agreement improves this [S2]:\n• Export within 30 days in CSV, JSON or Parquet, with up to 20 hours of free migration help.\n• Deletion of all data, including backups, within 30 days after the export period ends.\n• A written certificate of deletion.",
+      "citations": [
+        {
+          "document_id": "demo-doc-msa-2025",
+          "page": 2,
+          "snippet": "10.1 Within 30 days after termination, Brightline will make all Customer Data available for export in CSV or JSON format. 10.2 Brightline will delete all Customer Data from its systems within 60 days after termination"
+        },
+        {
+          "document_id": "demo-doc-msa-2026",
+          "page": 2,
+          "snippet": "10.1 Within 30 days after termination... CSV, JSON or Parquet format, and will provide up to 20 hours of migration assistance at no extra cost. 10.2 Brightline will delete all Customer Data, including backups, within 30 days after the export period ends and will give the Customer a written certificate of deletion."
+        }
+      ]
+    },
+    {
+      "question": "How quickly must Brightline report a data breach?",
+      "keywords": [
+        "breach",
+        "incident",
+        "report",
+        "notify",
+        "notification",
+        "hours",
+        "security",
+        "quickly",
+        "fast",
+        "inform",
+        "leak",
+        "hack"
+      ],
+      "document_ids": [
+        "demo-doc-msa-2025",
+        "demo-doc-msa-2026"
+      ],
+      "answer": "• 2025 agreement: without undue delay and in any event within 72 hours of becoming aware of the breach [S1].\n• 2026 agreement: within 24 hours, followed by a full written incident report within 48 hours [S2].",
+      "citations": [
+        {
+          "document_id": "demo-doc-msa-2025",
+          "page": 1,
+          "snippet": "5.4 Brightline will notify the Customer of any personal data breach affecting Customer Data without undue delay and in any event within 72 hours of becoming aware of it."
+        },
+        {
+          "document_id": "demo-doc-msa-2026",
+          "page": 2,
+          "snippet": "5.4 Brightline will notify the Customer of any personal data breach affecting Customer Data within 24 hours of becoming aware of it, and will provide a full written incident report within 48 hours."
+        }
+      ]
+    },
+    {
+      "question": "What is the liability cap in each version?",
+      "keywords": [
+        "liability",
+        "cap",
+        "limit",
+        "limited",
+        "damages",
+        "negligence"
+      ],
+      "document_ids": [
+        "demo-doc-msa-2025",
+        "demo-doc-msa-2026"
+      ],
+      "answer": "• 2025 agreement: each party's total liability in any 12-month period is limited to the fees paid or payable in the previous 12 months [S1].\n• 2026 agreement: the cap rises to 18 months of fees [S2], and Brightline's liability for data breaches caused by gross negligence or wilful misconduct is uncapped [S2].\n\nBoth versions exclude loss of profits and indirect loss, and never limit liability for death, personal injury or fraud [S1][S2].",
+      "citations": [
+        {
+          "document_id": "demo-doc-msa-2025",
+          "page": 2,
+          "snippet": "8.2 ...each party's total liability under this Agreement in any 12-month period is limited to the total fees paid or payable in the 12 months before the event giving rise to the claim. 8.3 Neither party is liable for loss of profits..."
+        },
+        {
+          "document_id": "demo-doc-msa-2026",
+          "page": 2,
+          "snippet": "8.2 ...limited to the total fees paid or payable in the 18 months before the event... 8.3 Brightline's liability for breach of clause 5 (Customer Data) caused by its gross negligence or wilful misconduct is not limited by clause 8.2."
+        }
+      ]
+    },
+    {
+      "question": "Does the amended agreement meet our data handling policy's vendor requirements?",
+      "keywords": [
+        "policy",
+        "comply",
+        "compliance",
+        "compliant",
+        "meet",
+        "requirements",
+        "vendor",
+        "amended",
+        "2026",
+        "gap",
+        "contract",
+        "new",
+        "agreement",
+        "satisfy",
+        "follow"
+      ],
+      "document_ids": [
+        "demo-doc-msa-2026",
+        "demo-doc-policy"
+      ],
+      "answer": "Mostly, with one gap.\n\nMet:\n• Breach notification: the policy requires 48 hours [S3]; the agreement gives 24 hours [S2].\n• Security assurance: the policy accepts an annual SOC 2 Type II report [S3], which the agreement provides [S2].\n• Data location: the policy requires the UK or EEA [S3]; data stays in Frankfurt with backups in Dublin [S1].\n• AI training: banned by the agreement [S2], stricter than the policy [S3].\n• Deletion: certified deletion within 30 days [S2], as the policy requires [S3].\n\nGap:\n• Sub-processors: the policy requires prior written approval for those handling Restricted data [S3], but the agreement only gives a right to object followed by good-faith discussion [S1]. Under the policy this needs either a contract change or a risk acceptance from the Executive Risk Committee [S3].",
+      "citations": [
+        {
+          "document_id": "demo-doc-msa-2026",
+          "page": 1,
+          "snippet": "5.2 Customer Data is stored and processed in Brightline's EU data centre in Frankfurt, Germany, with encrypted backups in Dublin, Ireland... 5.3 ...The Customer may object on reasonable data-protection grounds... the parties will discuss the objection in good faith."
+        },
+        {
+          "document_id": "demo-doc-msa-2026",
+          "page": 2,
+          "snippet": "5.4 ...within 24 hours... 5.5 Brightline will provide its current SOC 2 Type II report each year... 5.6 Brightline will not use Customer Data... to train or improve machine-learning or artificial-intelligence models. 10.2 ...within 30 days... written certificate of deletion."
+        },
+        {
+          "document_id": "demo-doc-policy",
+          "page": 1,
+          "snippet": "4.2 ...within 48 hours... 4.3 ...ISO 27001 certification or provide an independent SOC 2 Type II report every year. 4.4 ...prior written approval before engaging any new sub-processor that will handle Restricted information... 4.5 ...within 30 days and provide a written certificate of deletion. 4.6 ...must not use Halcyon information to train... 4.7 ...documented risk acceptance from the Executive Risk Committee."
+        }
+      ]
+    },
+    {
+      "question": "Which clauses in the 2025 agreement don't comply with the data handling policy?",
+      "keywords": [
+        "policy",
+        "comply",
+        "compliance",
+        "non-compliant",
+        "breach",
+        "gap",
+        "gaps",
+        "2025",
+        "original",
+        "fail",
+        "contract",
+        "old",
+        "agreement",
+        "violate"
+      ],
+      "document_ids": [
+        "demo-doc-msa-2025",
+        "demo-doc-policy"
+      ],
+      "answer": "Measured against the vendor requirements in the policy [S3], the 2025 agreement falls short in five places:\n\n• Breach notification: 72 hours [S1] vs the required 48 hours.\n• Security assurance: only a summary of an external audit on request [S1], not ISO 27001 or an annual SOC 2 Type II report.\n• Sub-processors: 30 days' notice only [S1], with no prior written approval.\n• Deletion on exit: within 60 days [S2], with no certificate, vs 30 days with a certificate.\n• AI training: the agreement doesn't restrict it.\n\nData location is compliant: data stays in Frankfurt [S1].",
+      "citations": [
+        {
+          "document_id": "demo-doc-msa-2025",
+          "page": 1,
+          "snippet": "5.2 ...stored and processed in Brightline's EU data centre in Frankfurt... 5.3 ...notify the Customer of any new sub-processor at least 30 days before... 5.4 ...within 72 hours... 5.5 ...will provide a summary of its most recent external security audit on request"
+        },
+        {
+          "document_id": "demo-doc-msa-2025",
+          "page": 2,
+          "snippet": "10.2 Brightline will delete all Customer Data from its systems within 60 days after termination, except where retention is required by law."
+        },
+        {
+          "document_id": "demo-doc-policy",
+          "page": 1,
+          "snippet": "4.2 Breach notification... within 48 hours... 4.3 ...ISO 27001 certification or... SOC 2 Type II report every year. 4.4 ...prior written approval... 4.5 ...within 30 days and provide a written certificate of deletion. 4.6 ...must not use Halcyon information to train..."
+        }
+      ]
+    },
+    {
+      "question": "How long do we have to keep shipment records?",
+      "keywords": [
+        "shipment",
+        "records",
+        "retention",
+        "retain",
+        "keep",
+        "customs",
+        "years",
+        "long"
+      ],
+      "document_ids": [
+        "demo-doc-policy"
+      ],
+      "answer": "Shipment and customs records are kept for 7 years from the date of shipment [S1]. At the end of that period, they must be securely deleted or anonymised within 90 days [S2].",
+      "citations": [
+        {
+          "document_id": "demo-doc-policy",
+          "page": 1,
+          "snippet": "5.1 ...Shipment and customs records: 7 years from the date of shipment. Customer contact details: 3 years after the last business activity..."
+        },
+        {
+          "document_id": "demo-doc-policy",
+          "page": 2,
+          "snippet": "5.2 At the end of its retention period, information must be securely deleted or anonymised within 90 days."
+        }
+      ]
+    },
+    {
+      "question": "Who owns the data handling policy and when is it next reviewed?",
+      "keywords": [
+        "owner",
+        "owns",
+        "dpo",
+        "responsible",
+        "review",
+        "reviewed",
+        "policy",
+        "who"
+      ],
+      "document_ids": [
+        "demo-doc-policy"
+      ],
+      "answer": "The policy is owned by Priya Raman, the Data Protection Officer, and was approved by the Executive Risk Committee on 9 December 2025 [S1]. It is reviewed at least once a year, and the next review is due by 31 December 2026 [S2].",
+      "citations": [
+        {
+          "document_id": "demo-doc-policy",
+          "page": 1,
+          "snippet": "Policy reference: HL-POL-007. Version 3.1 — effective 1 January 2026. Owner: Priya Raman, Data Protection Officer. Approved by: Executive Risk Committee, 9 December 2025"
+        },
+        {
+          "document_id": "demo-doc-policy",
+          "page": 2,
+          "snippet": "8.1 This policy is reviewed at least once a year... The next review is due by 31 December 2026."
+        }
+      ]
+    }
+  ]
+}

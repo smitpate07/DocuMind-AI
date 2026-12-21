@@ -1,14 +1,4 @@
-User-agent: Googlebot
-Allow: /
-
-User-agent: Bingbot
-Allow: /
-
-User-agent: Twitterbot
-Allow: /
-
-User-agent: facebookexternalhit
-Allow: /
-
+# DocuMind AI is not meant to appear in search engines: ask every crawler to stay out.
+# (This hides the site from search results; access to data is protected by sign-in, not by this file.)
 User-agent: *
-Allow: /
+Disallow: /

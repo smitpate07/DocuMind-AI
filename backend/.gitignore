@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.*
+!.env.example
+!.env.cloud.example
+.data/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+
+# Deployment artifacts (environment-specific / contain state)
+deploy/terraform/**/.terraform/
+deploy/terraform/**/*.tfstate*
+deploy/terraform/**/tfplan
+deploy/terraform/**/terraform.tfvars
+deploy/terraform/**/backend.hcl

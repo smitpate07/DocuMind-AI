@@ -1,0 +1,16 @@
+region              = "us-east-2"
+environment         = "dev"
+deletion_protection = false
+
+supabase_url = "https://YOUR-PROJECT-REF.supabase.co"
+cors_origins = ["https://your-app.lovable.app", "http://localhost:8080"]
+
+# Production-ish settings:
+# db_instance_class   = "db.r7g.large"
+# db_multi_az         = true
+# redis_replicas      = 1
+# deletion_protection = true
+
+# GitHub Actions deploys via OIDC (optional):
+# github_repository        = "your-org/DocuMind-AI"
+# github_oidc_provider_arn = "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"

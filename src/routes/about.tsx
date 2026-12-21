@@ -17,7 +17,7 @@ const PRINCIPLES = [
 
 function About() {
   return (
-    <PageFrame index="05" eyebrow="About">
+    <PageFrame index="06" eyebrow="About">
       <div className="grid h-full grid-rows-[auto_minmax(0,1fr)] gap-[3vh] lg:grid-cols-[1.3fr_1fr] lg:grid-rows-1 lg:items-center lg:gap-16">
         <div className="flex flex-col gap-[3vh]">
           <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground">Our vision</span>

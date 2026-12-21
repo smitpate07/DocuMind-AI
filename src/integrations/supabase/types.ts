@@ -23,6 +23,7 @@ export type Database = {
           message: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           company?: string | null
           created_at?: string
@@ -38,6 +39,98 @@ export type Database = {
           id?: string
           message?: string
           name?: string
+        }
+        Relationships: []
+      }
+      processing_runs: {
+        Row: {
+          attempt: number
+          broker: string | null
+          celery_task_id: string
+          created_at: string
+          document_id: string | null
+          error: string | null
+          filename: string | null
+          finished_at: string | null
+          id: string
+          job_id: string
+          kind: string
+          owner_id: string | null
+          queue: string | null
+          queued_at: string | null
+          run_ms: number | null
+          started_at: string | null
+          status: string
+          updated_at: string
+          wait_ms: number | null
+          worker_hostname: string | null
+          worker_pid: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          attempt?: number
+          broker?: string | null
+          celery_task_id: string
+          created_at?: string
+          document_id?: string | null
+          error?: string | null
+          filename?: string | null
+          finished_at?: string | null
+          id?: string
+          job_id: string
+          kind: string
+          owner_id?: string | null
+          queue?: string | null
+          queued_at?: string | null
+          run_ms?: number | null
+          started_at?: string | null
+          status: string
+          updated_at?: string
+          wait_ms?: number | null
+          worker_hostname?: string | null
+          worker_pid?: number | null
+        }
+        Update: {
+          attempt?: number
+          broker?: string | null
+          celery_task_id?: string
+          created_at?: string
+          document_id?: string | null
+          error?: string | null
+          filename?: string | null
+          finished_at?: string | null
+          id?: string
+          job_id?: string
+          kind?: string
+          owner_id?: string | null
+          queue?: string | null
+          queued_at?: string | null
+          run_ms?: number | null
+          started_at?: string | null
+          status?: string
+          updated_at?: string
+          wait_ms?: number | null
+          worker_hostname?: string | null
+          worker_pid?: number | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          id: string
+          username: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id: string
+          username?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          username?: string | null
         }
         Relationships: []
       }

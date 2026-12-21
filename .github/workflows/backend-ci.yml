@@ -1,0 +1,65 @@
+name: backend-ci
+
+on:
+  workflow_dispatch: # manual run: Actions -> backend-ci -> Run workflow (pick a branch)
+  pull_request:
+    paths: ["backend/**", ".github/workflows/backend-*.yml", "src/routes/docs.tsx"]
+  push:
+    branches: [main, DEV]
+    paths: ["backend/**", ".github/workflows/backend-*.yml", "src/routes/docs.tsx"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: backend
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env: { POSTGRES_USER: documind, POSTGRES_PASSWORD: documind, POSTGRES_DB: documind }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U documind" --health-interval 5s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: backend/pyproject.toml }
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: pytest
+        env:
+          DATABASE_URL: postgresql+psycopg://documind:documind@localhost:5432/documind_test
+          REDIS_URL: redis://localhost:6379/15
+
+  infra:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive deploy/terraform
+      - run: terraform init -backend=false && terraform validate
+        working-directory: backend/deploy/terraform/envs/dev
+      - name: Deploy scripts (syntax)
+        run: bash -n deploy/ecs/deploy.sh && bash -n deploy/ecs/rollback.sh
+
+  image:
+    needs: [test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: backend
+          push: false
+          tags: documind-backend:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

@@ -1,34 +1,94 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Cpu, MessageCircleQuestion, ScanSearch, Sparkles, Upload } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpenCheck,
+  ClipboardCheck,
+  Columns2,
+  Cpu,
+  FileDown,
+  FileSearch,
+  GitCompareArrows,
+  ListChecks,
+  MessageCircleQuestion,
+  ScanSearch,
+  Sparkles,
+  Upload,
+} from "lucide-react";
 import { useState } from "react";
 import { PageFrame } from "@/components/site/PageFrame";
 import { pageHead } from "@/components/site/meta";
 
 export const Route = createFileRoute("/how-it-works")({
-  head: () => pageHead("How It Works", "From upload to intelligent answers in five steps."),
+  head: () => pageHead("How It Works", "How DocuMind AI answers questions, analyses documents and compares them."),
   component: HowItWorks,
 });
 
-const STEPS = [
-  { icon: Upload, title: "Upload Documents", text: "Drop in PDFs, Word files or plain text — one file or an entire archive." },
-  { icon: Cpu, title: "AI Processes", text: "Layout, tables and text are parsed and broken into meaningful, indexed segments." },
-  { icon: ScanSearch, title: "Extract & Understand", text: "Entities, facts and relationships are identified and linked across documents." },
-  { icon: MessageCircleQuestion, title: "Ask Questions", text: "Ask anything in natural language, exactly as you would ask a colleague." },
-  { icon: Sparkles, title: "Intelligent Answers", text: "Receive precise answers with citations pointing to the source passages." },
-];
+// Three workflows, each described as it actually works in the product.
+const FLOWS = {
+  ask: {
+    label: "Ask AI",
+    heading: <>From file to <span className="text-gradient font-light">cited answer</span>, in five moves.</>,
+    steps: [
+      { icon: Upload, title: "Upload Documents", text: "Add PDFs, Word files or plain text. Files uploaded together are grouped into a collection; each file is still handled on its own." },
+      { icon: Cpu, title: "Index", text: "Text is read page by page and split into overlapping passages. Each passage gets a meaning vector and a keyword index, tagged with its file and page." },
+      { icon: MessageCircleQuestion, title: "Ask Questions", text: "Ask in natural language, across all documents or within one collection. Follow-up questions are rewritten so they make sense on their own." },
+      { icon: ScanSearch, title: "Find Passages", text: "Hybrid search ranks passages by meaning and by keywords, then merges both lists to pick the most relevant ones." },
+      { icon: Sparkles, title: "Cited Answer", text: "The answer is written only from those passages, and every point cites the file and page. Answers without valid citations are flagged." },
+    ],
+  },
+  analyze: {
+    label: "Analyze",
+    heading: <>From long document to <span className="text-gradient font-light">reviewed summary</span>.</>,
+    steps: [
+      { icon: FileSearch, title: "Choose a Document", text: "Pick a workspace document, or upload a file just for analysis: it is read but not indexed, and deleted automatically after 7 days." },
+      { icon: BookOpenCheck, title: "Read in Full", text: "The whole text is read with page markers. Very long documents are first condensed section by section so nothing is skipped. Optionally add a focus, such as payment terms." },
+      { icon: ListChecks, title: "Structured Analysis", text: "You get a summary, key points, people and organisations, dates and figures, obligations, risks and open questions, with page references." },
+      { icon: ClipboardCheck, title: "Human Review", text: "Approve it, reject it, or request changes: the AI produces a revised version using your notes." },
+      { icon: FileDown, title: "Report", text: "Approved analyses download as PDF or Word reports." },
+    ],
+  },
+  compare: {
+    label: "Compare",
+    heading: <>Two to five documents, <span className="text-gradient font-light">side by side</span>.</>,
+    steps: [
+      { icon: Columns2, title: "Pick Documents", text: "Choose 2 to 5 documents: workspace documents, uploads for analysis, or a mix. Optionally add a focus, such as pricing or termination terms." },
+      { icon: BookOpenCheck, title: "Read Side by Side", text: "Each document's text is read in full and labelled D1 to D5, so every finding can be traced to its source." },
+      { icon: GitCompareArrows, title: "Compare", text: "You get an overview, what the documents share, the differences aspect by aspect, and points that only one document covers." },
+      { icon: ClipboardCheck, title: "Human Review", text: "Approve, reject or request changes, exactly as with an analysis." },
+      { icon: FileDown, title: "Report", text: "Approved comparisons download as PDF or Word reports." },
+    ],
+  },
+} as const;
+type FlowKey = keyof typeof FLOWS;
 
 function HowItWorks() {
+  const [flow, setFlow] = useState<FlowKey>("ask");
   const [step, setStep] = useState(0);
+  const STEPS = FLOWS[flow].steps;
   const s = STEPS[step] ?? STEPS[0]!;
   const progress = step / (STEPS.length - 1);
 
   return (
-    <PageFrame index="04" eyebrow="How It Works">
+    <PageFrame index="03" eyebrow="How It Works">
       <div className="flex h-full flex-col justify-between gap-[3vh]">
-        <h1 className="font-display text-[clamp(1.6rem,5vh,3.5rem)] font-extralight leading-tight tracking-tight">
-          From file to <span className="text-gradient font-light">insight</span>, in five moves.
-        </h1>
+        <div className="flex flex-col gap-[1.6vh]">
+          <div className="flex flex-wrap gap-2" role="tablist" aria-label="Workflow">
+            {(Object.keys(FLOWS) as FlowKey[]).map((key) => (
+              <button
+                key={key}
+                role="tab"
+                aria-selected={flow === key}
+                onClick={() => { setFlow(key); setStep(0); }}
+                className={`rounded-full border px-4 py-1.5 text-xs transition-colors ${flow === key ? "glow-border bg-primary/15 text-foreground" : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"}`}
+              >
+                {FLOWS[key].label}
+              </button>
+            ))}
+          </div>
+          <h1 className="font-display text-[clamp(1.6rem,5vh,3.5rem)] font-extralight leading-tight tracking-tight">{FLOWS[flow].heading}</h1>
+        </div>
 
         <div className="relative">
           <svg className="absolute left-[10%] right-[10%] top-1/2 h-2 w-[80%] -translate-y-1/2 overflow-visible" preserveAspectRatio="none" viewBox="0 0 100 2" aria-hidden="true">
@@ -59,7 +119,7 @@ function HowItWorks() {
 
         <div className="glass grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-3xl p-[clamp(1rem,3.5vh,2.25rem)]">
           <AnimatePresence mode="wait">
-            <motion.div key={step} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.35 }} className="min-w-0">
+            <motion.div key={`${flow}-${step}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.35 }} className="min-w-0">
               <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-primary">Step {step + 1} of {STEPS.length}</span>
               <h2 className="mt-2 font-display text-[clamp(1.1rem,3vh,1.9rem)] font-light">{s.title}</h2>
               <p className="mt-1.5 max-w-xl text-[clamp(0.8rem,1.8vh,1rem)] text-muted-foreground">{s.text}</p>
