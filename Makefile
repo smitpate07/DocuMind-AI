@@ -32,6 +32,9 @@ AWS_REGION    = $(shell terraform -chdir=$(TF_DIR) output -raw region)
 ECR_REPO      = $(shell terraform -chdir=$(TF_DIR) output -raw ecr_repository_url)
 ECS_CLUSTER   = $(shell terraform -chdir=$(TF_DIR) output -raw cluster_name)
 LOG_GROUP     = $(shell terraform -chdir=$(TF_DIR) output -raw log_group)
+DB_ADDRESS    = $(shell terraform -chdir=$(TF_DIR) output -raw db_address)
+APP_SECRET    = $(shell terraform -chdir=$(TF_DIR) output -raw app_secret_name)
+DB_LOCAL_PORT ?= 5433
 
 define confirm
 @read -r -p "$(1) [y/N] " ans; if [ "$$ans" != "y" ] && [ "$$ans" != "Y" ]; then echo "Aborted."; exit 1; fi
@@ -232,7 +235,7 @@ image-push: ecr-login ## Tag and push the image to ECR
 	docker push $(ECR_REPO):$(IMAGE_TAG)
 
 ##@ Deployment: app on ECS Fargate (ENV=$(ENV))
-.PHONY: deploy ship status logs-api logs-worker logs-migrate rollback shell-api
+.PHONY: deploy ship status logs-api logs-worker logs-migrate rollback shell-api db-tunnel db-password
 deploy: ## Roll out IMAGE_TAG: new task revisions -> DB migration -> services (auto-rollback if unhealthy)
 	$(call need,aws)
 	$(call confirm,Deploy image tag $(IMAGE_TAG) to '$(ENV)'?)
@@ -261,3 +264,18 @@ rollback: ## Put every service back on its previous task revision
 shell-api: ## Open a shell inside a running API task (ECS Exec; needs the AWS Session Manager plugin)
 	$(call need,aws)
 	aws ecs execute-command --region $(AWS_REGION) --cluster $(ECS_CLUSTER) --container app --interactive --command /bin/sh --task $(shell aws ecs list-tasks --region $(AWS_REGION) --cluster $(ECS_CLUSTER) --service-name $(ECS_CLUSTER)-api --query "taskArns[0]" --output text)
+
+db-tunnel: ## Reach the private RDS database on localhost:5433 (DB_LOCAL_PORT) via a running API task (needs the Session Manager plugin)
+	$(call need,aws)
+	@task=$$(aws ecs list-tasks --region $(AWS_REGION) --cluster $(ECS_CLUSTER) --service-name $(ECS_CLUSTER)-api --query "taskArns[0]" --output text); \
+	[ -n "$$task" ] && [ "$$task" != "None" ] || { echo "No running API task in $(ECS_CLUSTER)."; exit 1; }; \
+	runtime=$$(aws ecs describe-tasks --region $(AWS_REGION) --cluster $(ECS_CLUSTER) --tasks "$$task" --query "tasks[0].containers[?name=='app'].runtimeId | [0]" --output text); \
+	echo "Tunnel open: localhost:$(DB_LOCAL_PORT) -> $(DB_ADDRESS):5432. Leave this running; Ctrl+C closes it."; \
+	aws ssm start-session --region $(AWS_REGION) --target "ecs:$(ECS_CLUSTER)_$${task##*/}_$$runtime" \
+	  --document-name AWS-StartPortForwardingSessionToRemoteHost \
+	  --parameters '{"host":["$(DB_ADDRESS)"],"portNumber":["5432"],"localPortNumber":["$(DB_LOCAL_PORT)"]}'
+
+db-password: ## Print the RDS password (from Secrets Manager) for your database client. Don't paste it anywhere else.
+	$(call need,aws)
+	@aws secretsmanager get-secret-value --region $(AWS_REGION) --secret-id $(APP_SECRET) --query SecretString --output text \
+	  | $(PYTHON) -c "import json,sys,urllib.parse as u; print(u.unquote(u.urlsplit(json.load(sys.stdin)['DATABASE_URL']).password))"

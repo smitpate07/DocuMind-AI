@@ -198,13 +198,17 @@ export const api = {
   },
 };
 
+/** Steps of the Ask AI workflow (LangGraph) reported before the answer starts. */
+export type ChatStep = "rewriting" | "searching" | "grading" | "refining";
+
 export type StreamHandlers = {
+  onStep?: (step: ChatStep) => void;
   onMeta?: (data: { conversation_id: string }) => void;
   onToken: (text: string) => void;
   onDone: (data: { message_id: string; answer: string; citations: Citation[]; grounded: boolean }) => void;
 };
 
-/** POST /chat/stream and parse its Server-Sent Events (meta, token, done, error). */
+/** POST /chat/stream and parse its Server-Sent Events (step, meta, token, done, error). */
 export async function streamChat(
   body: { question: string; conversation_id?: string | null; document_ids?: string[] | null; collection_id?: string | null },
   handlers: StreamHandlers,
@@ -238,7 +242,8 @@ export async function streamChat(
       const raw = /^data: (.+)$/m.exec(block)?.[1];
       if (!event || !raw) continue;
       const data = JSON.parse(raw);
-      if (event === "meta") handlers.onMeta?.(data);
+      if (event === "step") handlers.onStep?.(data.step);
+      else if (event === "meta") handlers.onMeta?.(data);
       else if (event === "token") handlers.onToken(data.text);
       else if (event === "done") handlers.onDone(data);
       else if (event === "error") {

@@ -65,7 +65,7 @@ def complete_json(model, system: str, content: str) -> dict:
     last: Exception | None = None
     for _ in range(2):
         try:
-            return parse_json(model.complete(system, [{"role": "user", "content": content}], json_mode=True))
+            return parse_json(model.ask("json", system, content))
         except ValueError as exc:
             last = exc
     raise RuntimeError("The model returned unreadable JSON twice") from last
@@ -94,7 +94,7 @@ def build_chat(model, entry: dict, docs: dict[str, dict]) -> None:
     blocks = [f"[S{i}] {docs[d]['meta']['filename']}, page {c.page}\n{c.content}"
               for i, (d, c) in enumerate(sources, start=1)]
     prompt = "SOURCES:\n\n" + "\n\n".join(blocks) + f"\n\nQUESTION: {entry['question']}"
-    raw = model.complete(prompts.CHAT_SYSTEM, [{"role": "user", "content": prompt}])
+    raw = model.ask("main", prompts.CHAT_SYSTEM, prompt)
 
     order: list[int] = []
 
@@ -113,12 +113,12 @@ def build_chat(model, entry: dict, docs: dict[str, dict]) -> None:
 
 def build_all(fixtures: dict, provider: str) -> None:
     from app.llm.keys import parse as parse_keys
-    from app.llm.providers import chat_model_for
+    from app.llm.providers import chat_models_for
 
     api_key = os.environ.get("DEMO_AI_KEY")
     if not api_key:
         sys.exit("Set DEMO_AI_KEY in the environment (it is never accepted as an argument).")
-    model = chat_model_for(parse_keys(provider, api_key))
+    model = chat_models_for(parse_keys(provider, api_key))
     docs = load_documents(fixtures)
 
     for doc_id, doc in docs.items():

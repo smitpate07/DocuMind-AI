@@ -11,7 +11,7 @@ from sqlalchemy import text
 from app.core.config import get_settings
 from app.llm import keys as keys_mod
 from app.llm.keys import AIKeyRejected, AIKeyRequired, AIKeys
-from app.llm.providers import FakeChat, FakeEmbedder
+from app.llm.providers import FakeEmbedder, fake_models
 
 GEMINI_KEY = "AIza-test-gemini-key-0000000000000000"
 OPENAI_KEY = "sk-test-openai-key-111111111111111111"
@@ -32,7 +32,7 @@ def byok(monkeypatch):
         if keys is None:
             raise AIKeyRequired("no key")
         used.append(("chat", keys))
-        return FakeChat()
+        return fake_models()
 
     def embed_for(keys):
         if keys is None:
@@ -45,8 +45,8 @@ def byok(monkeypatch):
     import app.services.chat as chat
     import app.services.ingestion as ingestion
 
-    monkeypatch.setattr(chat, "chat_model_for", chat_for)
-    monkeypatch.setattr(analysis, "chat_model_for", chat_for)
+    monkeypatch.setattr(chat, "chat_models_for", chat_for)
+    monkeypatch.setattr(analysis, "chat_models_for", chat_for)
     monkeypatch.setattr(ingestion, "embedder_for", embed_for)
     monkeypatch.setattr(retrieval, "embedder_for", embed_for)
     return used

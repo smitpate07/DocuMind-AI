@@ -6,6 +6,7 @@
 ![database: PostgreSQL, pgvector](https://img.shields.io/badge/database-PostgreSQL%20%7C%20pgvector-0969da)
 ![queue: Redis, Celery](https://img.shields.io/badge/queue-Redis%20%7C%20Celery-d73a49)
 ![AI: Gemini, OpenAI](https://img.shields.io/badge/AI-Gemini%20%7C%20OpenAI-8250df)
+![workflows: LangGraph, LangChain](https://img.shields.io/badge/workflows-LangGraph%20%7C%20LangChain-1c3c3c)
 ![cloud: AWS ECS Fargate](https://img.shields.io/badge/cloud-AWS%20ECS%20Fargate-232f3e)
 ![infrastructure: Terraform, Docker](https://img.shields.io/badge/infrastructure-Terraform%20%7C%20Docker-8250df)
 ![CI/CD: GitHub Actions](https://img.shields.io/badge/CI%2FCD-GitHub%20Actions-ff9900)
@@ -37,6 +38,7 @@ Lights go **red** (waiting) → **yellow** (working) → **green** (done). Green
 | **API** (FastAPI) | Single entry point: checks tokens, saves uploads, searches, streams answers. Stateless, so it scales out. |
 | **Ingest worker** (Celery) | Reads, splits and indexes files in the background, so uploads return instantly. |
 | **LLM worker** (Celery) | Writes summaries and comparisons on its own queue, so long AI jobs never block indexing. |
+| **AI workflows** (LangGraph, LangChain) | Run Ask AI, Analyze and Compare as step-by-step graphs: Ask AI checks its sources and searches again when they don't fit; long documents are condensed in parallel. |
 | **AI model** (Gemini or OpenAI) | Creates vectors and writes answers. Users bring their own key; it's never stored. |
 | **PostgreSQL + pgvector** | One database for meaning search, keyword search, chats and reports. |
 | **Redis** | Job queue, rate limits and cache. Memory-only, so job data never hits disk. |

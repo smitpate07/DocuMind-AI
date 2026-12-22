@@ -31,10 +31,16 @@ import { useSignedInUser } from "@/hooks/use-signed-in-user";
 import { useWorkspaceTheme } from "@/lib/theme";
 import { onAiKeyRequested, useAiKeys } from "@/lib/ai-keys";
 import { useApi } from "@/lib/api-client";
-import { AI_DISCLAIMER, type Citation, type Conversation } from "@/lib/documind-api";
+import { AI_DISCLAIMER, type ChatStep, type Citation, type Conversation } from "@/lib/documind-api";
 
 const ACCEPT = [".pdf", ".docx", ".txt"];
-type Msg = { role: "user" | "assistant" | "system"; text: string; citations?: Citation[]; grounded?: boolean; pending?: boolean; scope?: string };
+type Msg = { role: "user" | "assistant" | "system"; text: string; citations?: Citation[]; grounded?: boolean; pending?: boolean; step?: ChatStep; scope?: string };
+const STEP_LABEL: Record<ChatStep, string> = {
+  rewriting: "Understanding your follow-up…",
+  searching: "Searching your documents…",
+  grading: "Checking which sources answer this…",
+  refining: "Nothing useful yet: searching again with different wording…",
+};
 type WorkspaceTab = "docs" | "ask" | "insights";
 
 export function WorkspaceView() {
@@ -174,6 +180,7 @@ export function WorkspaceView() {
       await api.streamChat(
         { question: text, conversation_id: conversationId, collection_id: scopedCollection?.id ?? null },
         {
+          onStep: (step) => patchLast((msg) => ({ ...msg, step })),
           onMeta: (meta) => setConversationId(meta.conversation_id),
           onToken: (token) => patchLast((msg) => ({ ...msg, text: msg.text + token })),
           onDone: (done) => patchLast(() => ({ role: "assistant", text: done.answer, citations: done.citations, grounded: done.grounded, scope: scopeLabel })),
@@ -382,7 +389,12 @@ export function WorkspaceView() {
           msgs.map((msg, index) => (
             <div key={index} className={`max-w-[90%] rounded-2xl px-4 py-2.5 text-sm ${msg.role === "user" ? "self-end border border-primary/20 bg-primary/15 text-foreground" : msg.role === "system" ? "self-start border border-destructive/30 bg-destructive/10 text-destructive" : "self-start border border-border bg-background/45"}`}>
               {msg.role === "system" && <Info className="mb-1 h-3.5 w-3.5" />}
-              {msg.pending && !msg.text ? <Loader2 className="h-4 w-4 animate-spin text-primary" /> : <p className="whitespace-pre-wrap leading-relaxed">{msg.text}</p>}
+              {msg.pending && !msg.text ? (
+                <span className="flex items-center gap-2 text-xs text-muted-foreground" aria-live="polite">
+                  <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                  {msg.step ? STEP_LABEL[msg.step] : null}
+                </span>
+              ) : <p className="whitespace-pre-wrap leading-relaxed">{msg.text}</p>}
               {msg.citations && msg.citations.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-1.5 border-t border-border pt-2">
                   {msg.citations.map((cite) => (
