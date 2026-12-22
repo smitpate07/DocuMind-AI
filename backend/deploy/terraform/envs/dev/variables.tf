@@ -72,7 +72,7 @@ variable "deletion_protection" {
 }
 
 variable "github_repository" {
-  description = "owner/repo allowed to deploy via GitHub Actions OIDC. null disables the deploy role."
+  description = "Repo part of the GitHub OIDC sub claim allowed to deploy, e.g. owner@<owner_id>/repo@<repo_id> (GitHub adds IDs to the claim). null disables the deploy role."
   type        = string
   default     = null
 }
