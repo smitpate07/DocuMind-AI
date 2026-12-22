@@ -115,7 +115,7 @@ resource "aws_iam_role_policy" "execution_secrets" {
   })
 }
 
-# Used by the app code: S3 files, queue metrics, ECS Exec (debug shell).
+# Used by the app code: S3 files, queue metrics, ECS Exec (unused while the root filesystem is read-only).
 resource "aws_iam_role" "task" {
   name               = "${var.name}-ecs-task"
   assume_role_policy = data.aws_iam_policy_document.ecs_tasks_trust.json
@@ -328,6 +328,58 @@ resource "aws_ecs_task_definition" "this" {
         awslogs-group         = aws_cloudwatch_log_group.app.name
         awslogs-region        = var.region
         awslogs-stream-prefix = each.key
+      }
+    }
+  }])
+  tags = var.tags
+}
+
+# ----------------------------------------------------------------------------------------- DB tunnel task
+# On-demand hop for `make db-tunnel`: ECS Exec's agent needs a writable root filesystem, which the app
+# containers deliberately don't have. This tiny task only sleeps; Session Manager port-forwards through it
+# to RDS. It has its own role (ECS Exec only, no S3) and stops itself after 8 hours if left running.
+resource "aws_iam_role" "db_tunnel" {
+  name               = "${var.name}-ecs-db-tunnel"
+  assume_role_policy = data.aws_iam_policy_document.ecs_tasks_trust.json
+  tags               = var.tags
+}
+
+resource "aws_iam_role_policy" "db_tunnel" {
+  role = aws_iam_role.db_tunnel.id
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect   = "Allow"
+      Action   = ["ssmmessages:CreateControlChannel", "ssmmessages:CreateDataChannel", "ssmmessages:OpenControlChannel", "ssmmessages:OpenDataChannel"]
+      Resource = "*"
+    }]
+  })
+}
+
+resource "aws_ecs_task_definition" "db_tunnel" {
+  family                   = "${var.name}-db-tunnel"
+  requires_compatibilities = ["FARGATE"]
+  network_mode             = "awsvpc"
+  cpu                      = 256
+  memory                   = 512
+  execution_role_arn       = aws_iam_role.execution.arn
+  task_role_arn            = aws_iam_role.db_tunnel.arn
+  runtime_platform {
+    operating_system_family = "LINUX"
+    cpu_architecture        = "X86_64"
+  }
+  container_definitions = jsonencode([{
+    name            = "tunnel"
+    image           = "public.ecr.aws/amazonlinux/amazonlinux:2023-minimal"
+    essential       = true
+    command         = ["sleep", "28800"]
+    linuxParameters = { initProcessEnabled = true } # reaps the Session Manager agent's child processes
+    logConfiguration = {
+      logDriver = "awslogs"
+      options = {
+        awslogs-group         = aws_cloudwatch_log_group.app.name
+        awslogs-region        = var.region
+        awslogs-stream-prefix = "db-tunnel"
       }
     }
   }])
