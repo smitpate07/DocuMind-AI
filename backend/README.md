@@ -13,11 +13,11 @@ The API and background workers behind DocuMind AI. They read and index PDF, DOCX
 
 For what the product does, see the [main README](../README.md).
 
-**Contents:** [Quick start](#quick-start) · [How it works](#how-it-works) · [AI workflows (LangGraph)](#ai-workflows-langgraph) · [Folders](#folders) · [API](#api) · [AI keys](#ai-keys) · [Settings](#settings) · [Tests](#tests) · [Deploy to AWS](#deploy-to-aws) · [Processing trace](#processing-trace) · [Troubleshooting](#troubleshooting)
+**Contents:** [Quick start](#quick-start) · [How it works](#how-it-works) · [AI workflows (LangGraph)](#ai-workflows-langgraph) · [Folders](#folders) · [API](#api) · [AI keys](#ai-keys) · [Settings](#settings) · [Tests](#tests) · [Deploy to AWS](#deploy-to-aws) · [Where data lives](#where-data-lives) · [Processing trace](#processing-trace) · [Known limits](#known-limits) · [Troubleshooting](#troubleshooting)
 
 ## Quick start
 
-You need Docker, Python 3.12+, Node.js and `make` (Windows: `winget install ezwinports.make`, and use Git Bash). Run every `make` command from the repo root; `make help` lists them all.
+You need Docker, Python 3.12+, Node.js and `make` (Windows: `winget install ezwinports.make`, and use Git Bash). Run every `make` command from the repo root; `make help` lists them all. If your Python command is `python3`, add `PYTHON=python3` to `make setup`.
 
 **1. Install everything** (Postgres and Redis in Docker, Python packages, `backend/.env`, database tables, website packages):
 
@@ -32,7 +32,13 @@ make setup
 | `SUPABASE_URL` | The same URL as the website's `VITE_SUPABASE_URL` |
 | `JOB_KEY_SECRET` | 32+ random characters. **The API won't start without it.** Generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
 
-**3. Start each part in its own terminal:**
+**3. Point the website at your local API.** The committed root `.env` points it at the deployed API. Create `.env.local` in the repo root (gitignored, takes priority) with:
+
+```bash
+VITE_DOCUMIND_API_URL=http://localhost:8000
+```
+
+**4. Start each part in its own terminal:**
 
 ```bash
 make dev-api        # http://localhost:8000/docs
@@ -42,7 +48,7 @@ make dev-frontend   # http://localhost:8080
 
 `make check` confirms the API can reach the database, Redis and storage. Add your Gemini or OpenAI key in the website under **Profile → AI provider & key**.
 
-**To run without an AI key,** set these in `backend/.env`. All three are needed, because the fake models are ignored in the default `user` mode:
+**To run without an AI key,** set these in `backend/.env`. All three are needed, because the fake models are ignored in the default `user` mode (`make use-fake` sets only the last two):
 
 ```bash
 AI_KEYS_MODE=platform
@@ -82,13 +88,13 @@ FastAPI (stateless) ──► Postgres + pgvector      documents, chunks, vector
 
 - **Search:** pgvector cosine search (HNSW index) and Postgres full-text search each return candidates. Reciprocal Rank Fusion merges them, and an optional local cross-encoder reranks the result (`RERANKER=fastembed`).
 - **Citations:** the model must cite sources as `[S1]`, `[S2]`. The API drops any citation that wasn't in the sources it sent. An answer with no valid citation returns `grounded: false`.
-- **Privacy:** documents, chunks, chats, jobs, reviews and collections carry an `owner_id` (the Supabase user ID), and queries filter on it.
+- **Privacy:** documents, chunks, chats, jobs, reviews and collections carry an `owner_id` (the Supabase user ID), and queries filter on it. Messages and collection memberships are reached through their parent chat or collection.
 - **Two queues:** slow AI jobs never hold up indexing, and each queue scales on its own.
-- **Portable:** the app needs only a Postgres URL, a Redis URL, an S3-compatible bucket and a JWT issuer. Only the deployment code in `deploy/` is specific to AWS.
+- **Portable:** the app needs only a Postgres URL (with pgvector 0.8+), a Redis URL, an S3-compatible bucket and a JWT issuer. Only the deployment code in `deploy/` is specific to AWS.
 
 ## AI workflows (LangGraph)
 
-All three AI features run as [LangGraph](https://docs.langchain.com/oss/python/langgraph/overview) graphs (`app/graphs/`), using LangChain chat models (`ChatGoogleGenerativeAI`, `ChatOpenAI`) built per request from the user's own key. Celery still runs the long jobs; the graph is what a job runs.
+All three AI features run as [LangGraph](https://docs.langchain.com/oss/python/langgraph/overview) graphs (`app/graphs/`), using LangChain chat models (`ChatGoogleGenerativeAI`, `ChatOpenAI`) built per request from the user's own key (or the server's, in platform mode). Celery still runs the long jobs; the graph is what a job runs.
 
 **Ask AI** (`chat_graph.py`): a self-correcting search, sometimes called corrective RAG.
 
@@ -129,7 +135,7 @@ The job's progress bar moves as steps finish (30% → 60% → 90%).
 
 **No state is saved.** The graphs are compiled without a checkpointer, and the models and key travel in LangGraph's runtime context, never in the graph state. So a run leaves nothing behind, in line with the never-store-keys rule.
 
-**Cost per question:** a question now makes 2–4 model calls instead of 1–2: grading on the fast model, plus a refined search when nothing useful is found. The fast models are the cheap ones (`gemini-2.5-flash-lite`, `gpt-4.1-mini`).
+**Cost per question:** usually 2 model calls (grade, answer), or 3 for a follow-up (rewrite first). If the first search finds nothing useful, a refined search brings the maximum to 5. Rewriting, grading and refining use the fast model: `gemini-2.5-flash-lite` for Gemini. For OpenAI it is `gpt-4.1-mini`, the same as the main model. Each new search query also needs one embedding call.
 
 ## Folders
 
@@ -146,13 +152,13 @@ The job's progress bar moves as steps finish (30% → 60% → 90%).
 | `app/worker/` | Celery tasks, queue metrics, processing trace |
 | `app/storage.py` | File storage: S3-compatible or local disk |
 | `alembic/` | Database migrations |
-| `deploy/` | Terraform modules, and ECS deploy and rollback scripts |
+| `deploy/` | [AWS deployment guide](deploy/README.md), Terraform modules, and ECS deploy and rollback scripts |
 | `scripts/` | Rebuilds the precomputed results for the public demo |
 | `tests/` | Test suite |
 
 ## API
 
-Interactive docs are at `/docs` (turned off when `ENV=prod`). Every endpoint below is under `/api` and needs `Authorization: Bearer <Supabase access token>`.
+Interactive docs are at `/docs` (turned off when `ENV=prod`; the schema at `/openapi.json` stays available). Every endpoint below is under `/api` and needs `Authorization: Bearer <Supabase access token>`.
 
 | Area | Endpoint | Notes |
 |---|---|---|
@@ -167,7 +173,7 @@ Interactive docs are at `/docs` (turned off when `ENV=prod`). Every endpoint bel
 | | `POST /collections/{id}/documents` | |
 | | `DELETE /collections/{id}/documents/{document_id}` | Keeps the document itself |
 | **Chat** | `POST /chat` | `question`, plus optional `conversation_id`, `collection_id`, `document_ids`, `top_k` |
-| | `POST /chat/stream` | Same input. Server-sent events: `meta`, `token`, `done`, `error` |
+| | `POST /chat/stream` | Same input. Server-sent events: `step`, `meta`, `token`, `done`, `error` ([example](#example-ask-a-question)) |
 | **Conversations** | `GET /conversations` | `?q=` searches titles and messages |
 | | `GET`, `PUT`, `DELETE /conversations/{id}` | `PUT` renames |
 | **Analysis** | `POST /analyze` | `document_id`, optional `focus`, `revision_of` |
@@ -187,7 +193,40 @@ Uploads, reprocessing, re-indexing, analysis and comparison return **202** and f
 
 **Analysis-only uploads** (`POST /documents?purpose=analysis`) are for summaries and comparisons. They are read but not indexed, are left out of the normal document list, and expire after 7 days.
 
-**Health checks** sit outside `/api` and need no token: `/healthz` (process is up), `/readyz` (database, Redis and storage) and `/metrics` (Prometheus).
+**Health checks** sit outside `/api` and need no token: `/healthz` (process is up), `/readyz` (database, Redis and storage) and `/metrics` (Prometheus). On AWS all three are reachable from the internet through CloudFront. Restrict `/metrics` before production if you don't want traffic figures to be public.
+
+### Example: ask a question
+
+```bash
+curl -N http://localhost:8000/api/chat/stream \
+  -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+  -H "X-AI-Provider: gemini" \
+  -H "X-AI-Key: $GEMINI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"question": "What is the notice period?"}'
+```
+
+| Event | Contains |
+|---|---|
+| `step` | Progress: `rewriting`, `searching`, `grading` or `refining` |
+| `meta` | `conversation_id` (send it back to continue the chat) and the `sources` the answer may cite |
+| `token` | The next piece of answer text |
+| `done` | The final `answer`, with checked `citations`, `grounded` and `message_id` |
+| `error` | `message`. The `code` is `ai_key` when the problem is the AI key |
+
+### Errors
+
+Error responses carry a `detail` message. AI key problems also have a `code`; see [AI keys](#ai-keys).
+
+| Status | Meaning |
+|---|---|
+| **401** | Missing, invalid or expired sign-in token |
+| **404** | Not found, or it belongs to another user |
+| **409** | Not possible in the current state, such as analyzing a document that is still processing or editing an approved report |
+| **429** | Rate limit reached. `Retry-After` gives the seconds to wait |
+| **503** | The AI provider is unavailable |
+
+Once a stream has started its status is already 200, so later failures arrive as an `error` event.
 
 > When you add, rename or remove an endpoint, update [src/routes/docs.tsx](../src/routes/docs.tsx) too. A test fails if the website's API page doesn't match.
 
@@ -208,7 +247,7 @@ By default (`AI_KEYS_MODE=user`) each user brings their own key, and the server 
 | Response | `code` | Meaning |
 |---|---|---|
 | **428** | `ai_key_required` | No usable key was sent |
-| **400** | `ai_key_rejected` | The provider refused the key |
+| **400** | `ai_key_rejected` | The provider refused the key. In `/chat/stream` this is an `error` event with code `ai_key` |
 
 **Switching provider:** vectors from different models can't be compared, so search only uses documents indexed with the current key's model. Re-index the rest with `POST /api/documents/reindex`; the website offers this after a switch.
 
@@ -253,7 +292,13 @@ make dev-api PROFILE=cloud
 make dev-worker PROFILE=cloud
 ```
 
-AWS Postgres and Redis are on a private network, so open a tunnel to them first (for example, AWS SSM port forwarding). All these files are gitignored. On ECS no file is used: settings come from the task definition and Secrets Manager.
+To use the AWS database from your computer:
+
+- **Postgres:** open `make db-tunnel` (see [Connect to the database](deploy/README.md#connect-to-the-database-rds)) and use `localhost:5433` in `DATABASE_URL`. The example file's `15432` is a placeholder.
+- **Redis:** there is no tunnel command for ElastiCache. Run `make deps-up` and set `REDIS_URL=redis://localhost:6379/0`. Your local API and worker then share a local queue, separate from the one on AWS.
+- **S3:** set `STORAGE_REGION` to the region you deployed to (Terraform's default is `us-east-2`).
+
+All these files are gitignored. On ECS no file is used: settings come from the task definition and Secrets Manager.
 
 ## Tests
 
@@ -269,46 +314,61 @@ To change the database, edit `app/db/models.py`, then run `make migration NAME="
 
 ## Deploy to AWS
 
-Terraform creates:
+The backend runs on ECS Fargate with RDS PostgreSQL, ElastiCache and S3, all created by Terraform. It costs roughly **$200–250 a month** at the dev defaults. After the one-time setup, `make ship` releases the current commit.
 
-- **App:** ECS Fargate with one API service and two worker services. No servers to manage.
-- **Entry point:** CloudFront gives the API a free HTTPS address, so no domain is needed. It reaches a private load balancer that has no public address. Nothing is cached.
-- **Data:** RDS PostgreSQL 16, ElastiCache Valkey (TLS and password) and a private, encrypted S3 bucket.
-- **Support:** a VPC across two zones, ECR, Secrets Manager, CloudWatch logs, IAM roles and an optional GitHub deploy role.
+The [AWS deployment guide](deploy/README.md) covers setup, changing settings, rollback, connecting to the database and scaling.
 
-**Cost:** roughly **$200–250 a month** at the dev defaults: Fargate $90, RDS $50, NAT gateway $35, ElastiCache $25, load balancer $20, CloudFront $1–5. `make tf-destroy` removes everything, including the database.
+## Where data lives
 
-### Steps
+Data is split between two Postgres databases. App data is in **AWS RDS**. Accounts and website data are in your **Supabase project**. They're linked by the user ID: `owner_id` in RDS is the user's Supabase `auth.users.id`. `messages` and `collection_documents` have no `owner_id`; they belong to a conversation or collection that does.
 
-You need an AWS account, AWS CLI v2, Terraform 1.6+ and Docker.
+### AWS RDS: database `documind`, schema `public`
 
-1. **State bucket:** create a private, versioned S3 bucket, because Terraform state contains generated passwords. In `deploy/terraform/envs/dev/`, copy `backend.hcl.example` to `backend.hcl` and set `bucket`. If the bucket isn't in `us-east-2`, also change `region` in `versions.tf`.
-2. **Variables:** in the same folder, copy `terraform.tfvars.example` to `terraform.tfvars`. Set `supabase_url` and `cors_origins` (your website's URL).
-3. **Infrastructure:** run `make tf-init`, `make tf-plan`, then `make tf-apply`. The services can't start until step 5 pushes an image.
-4. **Secrets (optional):** add `SUPABASE_SERVICE_ROLE_KEY` to the secret named by `llm_secret_name` in `make tf-output`. `GEMINI_API_KEY` is needed only in platform mode. `JOB_KEY_SECRET` and the database and Redis passwords are generated for you.
-5. **App:** run `make ship`. It builds and pushes the image, runs the database migration, then updates the services. If the migration fails, the services stay on the old version. If the new tasks are unhealthy, ECS rolls back.
-6. **Website:** set `VITE_DOCUMIND_API_URL` in Lovable to `api_url` from `make tf-output`.
+Created by the Alembic migrations in `alembic/versions/` (run by `make migrate` locally and by `make ship` on AWS). Locally the same tables are in the Docker Postgres.
 
-To deploy from GitHub instead, set `github_repository` and `github_oidc_provider_arn` in `terraform.tfvars`, add the variables listed at the top of [backend-deploy.yml](../.github/workflows/backend-deploy.yml), and run that workflow.
-
-### Day to day
-
-| Command | What it does |
+| Table | Purpose |
 |---|---|
-| `make status` | Running and desired tasks per service |
-| `make logs-api`, `make logs-worker`, `make logs-migrate` | CloudWatch logs |
-| `make rollback` | Returns every service to its previous version. Database migrations are not reversed |
-| `make shell-api` | Shell in a running API task. Needs the AWS Session Manager plugin |
+| `documents` | One row per uploaded file: name, type, size, `status` (`queued` → `ready` / `failed`), page and chunk counts, `embedding_model`, `purpose` (library or a temporary analysis upload). The file itself is in S3 at `storage_key` |
+| `chunks` | The searchable pieces of each document: `content`, `page`, `chunk_index`, the `embedding` (pgvector, `vector(768)`) and `tsv` (full-text search) |
+| `conversations` | One row per chat: title, owner, and the collection it's limited to, if any |
+| `messages` | Chat history: `role` (`user` / `assistant`), `content` and `citations` (JSONB), linked by `conversation_id` |
+| `jobs` | Background work and its progress: `kind` (`ingest`, `analysis`, `compare`), `status`, `progress`, `error` |
+| `reviews` | Analysis and compare results (`content`, JSONB), with review `status`, reviewer notes and revisions |
+| `instructions` | Each user's custom instructions per workflow (`chat`, `analysis`, `compare`) |
+| `collections` | Named groups of documents |
+| `collection_documents` | Which documents are in which collection |
+| `alembic_version` | The migration the database is at |
 
-### Scaling
+pgvector is installed in the same database (schema `public`). The embeddings are searched through the HNSW index `ix_chunks_embedding_hnsw` (cosine) on `chunks`; most clients list it under **chunks → Indexes**, not under tables.
 
-| Service | Tasks | Scales on |
-|---|---|---|
-| API | 2–10 | CPU, target 65% |
-| Ingest worker | 1–10 | More than 5 waiting files per worker |
-| LLM worker | 1–6 | More than 4 waiting jobs per worker |
+```sql
+SELECT extname, extversion FROM pg_extension;                        -- vector should be listed
+SELECT indexname FROM pg_indexes WHERE tablename = 'chunks';
+SELECT c.title, m.role, left(m.content, 80), m.created_at
+FROM conversations c JOIN messages m ON m.conversation_id = c.id
+ORDER BY m.created_at DESC LIMIT 20;
+```
 
-Workers publish queue lengths to CloudWatch every 30 seconds. A stopping worker gets up to 2 minutes to finish its task. If it can't, the task is delivered again and restarts; ingestion is safe to run twice.
+### Supabase: database `postgres`
+
+| Schema | Table | Purpose | Written by |
+|---|---|---|---|
+| `auth` | `users` | User accounts | Supabase Auth |
+| `auth` | `sessions`, `refresh_tokens` | Signed-in sessions. A row is removed on sign-out | Supabase Auth |
+| `public` | `profiles` | Usernames, for signing in with a username | A trigger on sign-up |
+| `public` | `contact_submissions` | Contact form messages. Anyone can insert; only the owner can read | The website's contact form |
+| `public` | `processing_runs` | Optional log of background task runs (see [Processing trace](#processing-trace)) | The workers |
+
+The Table Editor opens on the `public` schema; switch the schema dropdown to `auth` to see users and sessions, or use **Authentication → Users**. Supabase manages the `auth` schema, so read from it but make changes through the dashboard.
+
+### Elsewhere
+
+| What | Where |
+|---|---|
+| Uploaded files | S3 bucket `<name>-documents-<account id>` (`STORAGE_BUCKET`); on disk in `STORAGE_LOCAL_PATH` locally |
+| Queued background jobs | Redis (ElastiCache on AWS), in memory only |
+| Users' AI keys | Not stored. They come with each request; background jobs carry them encrypted for a short time (see [AI keys](#ai-keys)) |
+| Sessions on the backend | Not stored. The API only checks the Supabase token sent with each request |
 
 ## Processing trace
 
@@ -317,7 +377,7 @@ An optional log of every background task run, stored in the Supabase table `publ
 To turn it on:
 
 1. Run [docs/supabase-processing-runs.sql](../docs/supabase-processing-runs.sql) in the Supabase SQL Editor.
-2. Set `SUPABASE_SERVICE_ROLE_KEY` (the `sb_secret_…` key) in `backend/.env`, or in the AWS secret from step 4 above. Restart the API and workers.
+2. Set `SUPABASE_SERVICE_ROLE_KEY` (the `sb_secret_…` key) in `backend/.env`, then restart the API and workers. On AWS, put it in the secret from [step 4 of the deployment guide](deploy/README.md#steps), then run `make deploy`.
 
 | Status | Meaning |
 |---|---|
@@ -327,6 +387,13 @@ To turn it on:
 
 Each retry gets its own row. A failed Supabase write is logged and never fails the job.
 
+## Known limits
+
+- **Scanned PDFs** aren't supported, because there is no OCR.
+- **Keyword search uses English rules** for word endings and common words. In other languages, results rely more on meaning search.
+- **File size:** 25 MB, 2,000 pages or 3 million characters per document by default.
+- **Environments:** only `dev` has a Terraform folder. Another environment needs its own under `deploy/terraform/envs/`.
+
 ## Troubleshooting
 
 | Problem | Fix |
@@ -335,6 +402,7 @@ Each retry gets its own row. A failed Supabase write is logged and never fails t
 | `JWT auth needs SUPABASE_URL…` at start-up | Set `SUPABASE_URL` in `backend/.env` |
 | `/readyz` shows a `storage` error | Set `STORAGE_BACKEND=local`. An older `.env` may point at MinIO on port 9000, which Docker Compose doesn't start |
 | `/readyz` shows a `database` or `redis` error | Run `make deps-up`, then `make deps-ps` |
+| The website doesn't reach your local API | Set `VITE_DOCUMIND_API_URL` in the root `.env.local` ([step 3](#quick-start)), then restart `make dev-frontend` |
 | Documents stay at `queued` | Start the worker with `make dev-worker` |
 | **428** even with `LLM_PROVIDER=fake` | Also set `AI_KEYS_MODE=platform`, then restart the API and worker |
 | **401** `Invalid or expired token` | Sign in again, and check that `SUPABASE_URL` matches the website's Supabase project |
