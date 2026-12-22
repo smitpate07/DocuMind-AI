@@ -93,8 +93,9 @@ variable "worker_llm_cpu" {
   default = 512
 }
 variable "worker_llm_memory" {
-  type    = number
-  default = 1024
+  description = "MiB. 2048 since LangGraph/LangChain: 4 job processes (-c 4) start near 1 GB before any document is loaded."
+  type        = number
+  default     = 2048
 }
 variable "worker_llm_min" {
   type    = number

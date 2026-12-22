@@ -115,6 +115,8 @@ class Settings(BaseSettings):
     # --- Analysis / compare
     analysis_max_context_chars: int = 400_000
     analysis_map_group_chars: int = 60_000
+    # Page groups condensed at the same time (LangGraph max_concurrency); low keeps free-tier rate limits happy.
+    analysis_max_concurrency: int = 4
     compare_max_documents: int = 5
 
     # --- Rate limits (per user, per minute)

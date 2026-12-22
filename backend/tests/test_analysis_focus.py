@@ -2,7 +2,7 @@
 
 from conftest import auth
 
-from app.llm.providers import FakeChat
+from app.llm.providers import FakeChatModel
 
 CONTRACT = (b"Master Services Agreement between Acme Corp and Globex Ltd.\n"
             b"The payment term is 45 days from invoice date.\n")
@@ -21,13 +21,13 @@ def _review(client, job_id):
 
 def _capture_prompts(monkeypatch):
     sent: list[str] = []
-    original = FakeChat.complete
+    original = FakeChatModel._reply
 
-    def spy(self, system, messages, **kwargs):
-        sent.append(messages[-1]["content"])
-        return original(self, system, messages, **kwargs)
+    def spy(self, messages):
+        sent.append(messages[-1].text)
+        return original(self, messages)
 
-    monkeypatch.setattr(FakeChat, "complete", spy)
+    monkeypatch.setattr(FakeChatModel, "_reply", spy)
     return sent
 
 

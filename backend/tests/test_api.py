@@ -74,7 +74,14 @@ def test_chat_stream_events(client):
         raw = "".join(r.iter_text())
     events = [block.split("\n", 1) for block in raw.strip().split("\n\n")]
     names = [e[0].removeprefix("event: ") for e in events]
-    assert names[0] == "meta" and names[-1] == "done" and "token" in names
+    # LangGraph progress first, then the sources (once, before any token), the answer tokens, and done.
+    first_meta = names.index("meta")
+    assert names[:first_meta] and set(names[:first_meta]) == {"step"} and names.count("meta") == 1
+    assert names[first_meta + 1] == "token" and names[-1] == "done"
+    steps = [json.loads(e[1].removeprefix("data: "))["step"] for e in events[:first_meta]]
+    assert steps == ["searching", "grading"]
+    meta = json.loads(events[first_meta][1].removeprefix("data: "))
+    assert meta["conversation_id"] and meta["sources"]
     done = json.loads(events[-1][1].removeprefix("data: "))
     assert done["grounded"] and done["citations"]
 

@@ -222,6 +222,7 @@ variable "tags" { type = map(string) }
 
 output "bucket_name" { value = aws_s3_bucket.documents.bucket }
 output "bucket_arn" { value = aws_s3_bucket.documents.arn }
+output "db_address" { value = aws_db_instance.postgres.address }
 output "redis_address" { value = "${aws_elasticache_replication_group.redis.primary_endpoint_address}:6379" }
 output "secret_arns" { value = [aws_secretsmanager_secret.app.arn, aws_secretsmanager_secret.llm.arn] }
 output "secret_names" { value = [aws_secretsmanager_secret.app.name, aws_secretsmanager_secret.llm.name] }

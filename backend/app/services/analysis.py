@@ -1,8 +1,11 @@
-"""Document analysis and multi-document comparison (worker side). Results become Reviews for human sign-off."""
+"""Document analysis and multi-document comparison (worker side). Results become Reviews for human sign-off.
+
+The AI work runs as the LangGraph workflow in app/graphs/review_graph.py; this module loads the documents,
+the user's instructions and revision notes, reports progress on the job, and saves the result as a review.
+"""
 
 import json
 import logging
-import re
 import uuid
 
 from sqlalchemy import select
@@ -10,69 +13,21 @@ from sqlalchemy import select
 from app.core.config import get_settings
 from app.db.models import Document, Instruction, Job, Review
 from app.db.session import session_scope
+from app.graphs.review_graph import REVIEW_GRAPH, ReviewContext, ReviewDocument, ReviewState
 from app.llm import prompts
 from app.llm.keys import AIKeys
-from app.llm.providers import ChatModel, chat_model_for
+from app.llm.output import parse_json  # noqa: F401  (re-exported)
+from app.llm.providers import chat_models_for
 from app.rag.parsing import Page, parse
 from app.storage import get_storage
 
 log = logging.getLogger(__name__)
-_FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.MULTILINE)
+# Job progress after each graph step (the job starts at 10 and ends at 100).
+_PROGRESS = {"condense": 30, "assemble": 60, "draft": 90}
 
 
 class AnalysisError(RuntimeError):
     """Message is safe to show to users."""
-
-
-def parse_json(raw: str) -> dict:
-    text = _FENCE.sub("", raw.strip()).strip()
-    start, end = text.find("{"), text.rfind("}")
-    if start == -1 or end == -1:
-        raise ValueError("no JSON object in model output")
-    data = json.loads(text[start:end + 1])
-    if not isinstance(data, dict):
-        raise ValueError("model output is not a JSON object")
-    return data
-
-
-def _complete_json(model: ChatModel, system: str, content: str) -> dict:
-    last: Exception | None = None
-    for _ in range(2):
-        try:
-            return parse_json(model.complete(system, [{"role": "user", "content": content}], json_mode=True))
-        except ValueError as exc:
-            last = exc
-    raise AnalysisError("The AI model returned an unreadable result. Please try again.") from last
-
-
-def _pages_text(pages: list[Page]) -> str:
-    return "\n\n".join(f"[Page {p.number}]\n{p.text}" for p in pages)
-
-
-def _focus_line(label: str, focus: str | None) -> str:
-    return f"\n\n{label}: {focus}" if focus else ""
-
-
-def _condensed_text(model: ChatModel, pages: list[Page], budget: int, focus: str | None = None) -> str:
-    """Full text if it fits the budget; otherwise map step: dense notes per group of pages
-    (keeping detail relevant to the user's focus, if any)."""
-    s = get_settings()
-    full = _pages_text(pages)
-    if len(full) <= budget:
-        return full
-    groups, current, size = [], [], 0
-    for page in pages:
-        if current and size + len(page.text) > s.analysis_map_group_chars:
-            groups.append(current)
-            current, size = [], 0
-        current.append(page)
-        size += len(page.text)
-    if current:
-        groups.append(current)
-    notes = [model.complete(prompts.ANALYSIS_MAP_SYSTEM,
-                            [{"role": "user", "content": _pages_text(g) + _focus_line("KEEP DETAIL ON", focus)}])
-             for g in groups]
-    return "\n\n".join(notes)[:budget]
 
 
 def _load_pages(doc: Document) -> list[Page]:
@@ -137,46 +92,72 @@ def _start(job_id: uuid.UUID) -> Job | None:
         return job
 
 
+def _set_progress(job_id: uuid.UUID, progress: int) -> None:
+    with session_scope() as db:
+        row = db.get(Job, job_id)
+        if row is not None and row.status == "running" and (row.progress or 0) < progress:
+            row.progress = progress
+
+
+def _run_graph(job: Job, state: ReviewState, keys: AIKeys | None) -> tuple[dict, str]:
+    """Run the review graph, moving the job's progress bar as steps finish. Returns (content, model name)."""
+    models = chat_models_for(keys)
+    result: dict = {}
+    config = {"max_concurrency": get_settings().analysis_max_concurrency}
+    for chunk in REVIEW_GRAPH.stream(state, config, context=ReviewContext(models=models),
+                                     stream_mode=["updates", "values"], version="v2"):
+        if chunk["type"] == "updates":
+            for node in chunk["data"]:
+                if node in _PROGRESS:
+                    _set_progress(job.id, _PROGRESS[node])
+        else:
+            result = chunk["data"]
+    if not result.get("content"):
+        raise AnalysisError(result.get("error") or "The analysis could not be completed. Please try again.")
+    return result["content"], models.name
+
+
 def run_analysis(job_id: uuid.UUID, keys: AIKeys | None = None) -> None:
     job = _start(job_id)
     if job is None:
         return
-    s = get_settings()
     doc_id = uuid.UUID(job.params["document_id"])
     doc = _owned_docs(job.owner_id, [doc_id])[0]
-    model = chat_model_for(keys)
     focus = job.params.get("focus")
-    text = _condensed_text(model, _load_pages(doc), s.analysis_max_context_chars, focus)
-    system = prompts.with_user_instructions(prompts.ANALYSIS_SYSTEM, _instruction(job.owner_id, "analysis"))
-    content = _complete_json(model, system, f"DOCUMENT: {doc.filename}\n\n{text}"
-                                     f"{_focus_line('ANALYSIS FOCUS', focus)}"
-                                     f"{_revision_context(job.owner_id, job.params.get('revision_of'))}")
+    state: ReviewState = {
+        "kind": "analysis",
+        "documents": [ReviewDocument(label="D1", filename=doc.filename, pages=_load_pages(doc))],
+        "system": prompts.with_user_instructions(prompts.ANALYSIS_SYSTEM, _instruction(job.owner_id, "analysis")),
+        "focus": focus,
+        "revision": _revision_context(job.owner_id, job.params.get("revision_of")),
+    }
+    content, model_name = _run_graph(job, state, keys)
     content = _with_focus(content, focus)
     content.setdefault("source_documents", [{"label": "D1", "id": str(doc.id), "filename": doc.filename}])
-    _save_review(job, "analysis", [doc.id], content, f"Analysis of {doc.filename}", model.name)
+    _save_review(job, "analysis", [doc.id], content, f"Analysis of {doc.filename}", model_name)
 
 
 def run_compare(job_id: uuid.UUID, keys: AIKeys | None = None) -> None:
     job = _start(job_id)
     if job is None:
         return
-    s = get_settings()
     ids = [uuid.UUID(i) for i in job.params["document_ids"]]
     docs = _owned_docs(job.owner_id, ids)
-    budget = s.analysis_max_context_chars // len(docs)
-    model = chat_model_for(keys)
     focus = job.params.get("focus")
-    sections = [f"=== D{i}: {d.filename} ===\n{_condensed_text(model, _load_pages(d), budget, focus)}"
-                for i, d in enumerate(docs, start=1)]
-    system = prompts.with_user_instructions(prompts.COMPARE_SYSTEM, _instruction(job.owner_id, "compare"))
-    content = _complete_json(model, system, ("\n\n".join(sections)
-                                      + _focus_line("COMPARISON FOCUS", focus)
-                                      + _revision_context(job.owner_id, job.params.get("revision_of"))))
+    state: ReviewState = {
+        "kind": "compare",
+        "documents": [ReviewDocument(label=f"D{i}", filename=d.filename, pages=_load_pages(d))
+                      for i, d in enumerate(docs, start=1)],
+        "system": prompts.with_user_instructions(prompts.COMPARE_SYSTEM, _instruction(job.owner_id, "compare")),
+        "focus": focus,
+        "revision": _revision_context(job.owner_id, job.params.get("revision_of")),
+    }
+    content, model_name = _run_graph(job, state, keys)
     content = _with_focus(content, focus)
     content.setdefault("source_documents", [{"label": f"D{i}", "id": str(d.id), "filename": d.filename}
                                             for i, d in enumerate(docs, start=1)])
     _save_review(job, "compare", ids, content, "Comparison of " + ", ".join(d.filename for d in docs)[:250],
-                 model.name)
+                 model_name)
 
 
 def mark_failed(job_id: uuid.UUID, message: str) -> None:
