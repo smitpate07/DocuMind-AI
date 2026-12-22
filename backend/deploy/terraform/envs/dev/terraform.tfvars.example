@@ -12,5 +12,5 @@ cors_origins = ["https://your-app.lovable.app", "http://localhost:8080"]
 # deletion_protection = true
 
 # GitHub Actions deploys via OIDC (optional):
-# github_repository        = "your-org/DocuMind-AI"
+# github_repository        = "your-org@<owner_id>/DocuMind-AI@<repo_id>"   # exactly as in the token sub claim (CloudTrail AssumeRoleWithWebIdentity -> userIdentity.userName)
 # github_oidc_provider_arn = "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"
