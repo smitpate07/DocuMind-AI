@@ -235,7 +235,7 @@ image-push: ecr-login ## Tag and push the image to ECR
 	docker push $(ECR_REPO):$(IMAGE_TAG)
 
 ##@ Deployment: app on ECS Fargate (ENV=$(ENV))
-.PHONY: deploy ship status logs-api logs-worker logs-migrate rollback shell-api db-tunnel db-password
+.PHONY: deploy ship status logs-api logs-worker logs-migrate rollback shell-api db-tunnel db-tunnel-stop db-password
 deploy: ## Roll out IMAGE_TAG: new task revisions -> DB migration -> services (auto-rollback if unhealthy)
 	$(call need,aws)
 	$(call confirm,Deploy image tag $(IMAGE_TAG) to '$(ENV)'?)
@@ -265,15 +265,35 @@ shell-api: ## Open a shell inside a running API task (ECS Exec; needs the AWS Se
 	$(call need,aws)
 	aws ecs execute-command --region $(AWS_REGION) --cluster $(ECS_CLUSTER) --container app --interactive --command /bin/sh --task $(shell aws ecs list-tasks --region $(AWS_REGION) --cluster $(ECS_CLUSTER) --service-name $(ECS_CLUSTER)-api --query "taskArns[0]" --output text)
 
-db-tunnel: ## Reach the private RDS database on localhost:5433 (DB_LOCAL_PORT) via a running API task (needs the Session Manager plugin)
+db-tunnel: ## Reach the private RDS database on localhost:5433 (DB_LOCAL_PORT) via a short-lived tunnel task (needs the Session Manager plugin)
 	$(call need,aws)
-	@task=$$(aws ecs list-tasks --region $(AWS_REGION) --cluster $(ECS_CLUSTER) --service-name $(ECS_CLUSTER)-api --query "taskArns[0]" --output text); \
-	[ -n "$$task" ] && [ "$$task" != "None" ] || { echo "No running API task in $(ECS_CLUSTER)."; exit 1; }; \
-	runtime=$$(aws ecs describe-tasks --region $(AWS_REGION) --cluster $(ECS_CLUSTER) --tasks "$$task" --query "tasks[0].containers[?name=='app'].runtimeId | [0]" --output text); \
-	echo "Tunnel open: localhost:$(DB_LOCAL_PORT) -> $(DB_ADDRESS):5432. Leave this running; Ctrl+C closes it."; \
-	aws ssm start-session --region $(AWS_REGION) --target "ecs:$(ECS_CLUSTER)_$${task##*/}_$$runtime" \
+	$(call need,session-manager-plugin)
+	@region=$(AWS_REGION); cluster=$(ECS_CLUSTER); db=$(DB_ADDRESS); \
+	net=$$(aws ecs describe-services --region $$region --cluster $$cluster --services $$cluster-api --query "services[0].networkConfiguration" --output json); \
+	task=$$(aws ecs run-task --region $$region --cluster $$cluster --launch-type FARGATE --task-definition $$cluster-db-tunnel \
+	  --enable-execute-command --network-configuration "$$net" --started-by db-tunnel --query "tasks[0].taskArn" --output text); \
+	trap 'echo "Stopping tunnel task..."; aws ecs stop-task --region "$$region" --cluster "$$cluster" --task "$$task" --reason "db-tunnel closed" >/dev/null || echo "Could not stop it; run: make db-tunnel-stop"' EXIT; \
+	trap 'exit 130' INT TERM; \
+	echo "Starting tunnel task $${task##*/} (about a minute)..."; \
+	aws ecs wait tasks-running --region $$region --cluster $$cluster --tasks "$$task" \
+	  || { echo "Tunnel task did not start. Logs: aws logs tail $(LOG_GROUP) --region $$region --since 15m --log-stream-name-prefix db-tunnel"; exit 1; }; \
+	agent=; for i in $$(seq 1 24); do \
+	  agent=$$(aws ecs describe-tasks --region $$region --cluster $$cluster --tasks "$$task" --query "tasks[0].containers[0].managedAgents[?name=='ExecuteCommandAgent'].lastStatus | [0]" --output text); \
+	  [ "$$agent" = RUNNING ] && break; sleep 5; \
+	done; \
+	[ "$$agent" = RUNNING ] || { echo "Session Manager agent not ready (status: $$agent)."; exit 1; }; \
+	runtime=$$(aws ecs describe-tasks --region $$region --cluster $$cluster --tasks "$$task" --query "tasks[0].containers[0].runtimeId" --output text); \
+	echo "Tunnel: localhost:$(DB_LOCAL_PORT) -> $$db:5432. Leave this running; Ctrl+C closes it and stops the task."; \
+	aws ssm start-session --region $$region --target "ecs:$${cluster}_$${task##*/}_$$runtime" \
 	  --document-name AWS-StartPortForwardingSessionToRemoteHost \
-	  --parameters '{"host":["$(DB_ADDRESS)"],"portNumber":["5432"],"localPortNumber":["$(DB_LOCAL_PORT)"]}'
+	  --parameters "{\"host\":[\"$$db\"],\"portNumber\":[\"5432\"],\"localPortNumber\":[\"$(DB_LOCAL_PORT)\"]}"
+
+db-tunnel-stop: ## Stop tunnel tasks left running (e.g. the terminal was closed instead of Ctrl+C)
+	$(call need,aws)
+	@region=$(AWS_REGION); cluster=$(ECS_CLUSTER); \
+	tasks=$$(aws ecs list-tasks --region $$region --cluster $$cluster --started-by db-tunnel --query "taskArns[]" --output text); \
+	if [ -z "$$tasks" ] || [ "$$tasks" = None ]; then echo "No tunnel tasks running."; exit 0; fi; \
+	for t in $$tasks; do aws ecs stop-task --region $$region --cluster $$cluster --task "$$t" --reason "make db-tunnel-stop" --query "task.taskArn" --output text; done
 
 db-password: ## Print the RDS password (from Secrets Manager) for your database client. Don't paste it anywhere else.
 	$(call need,aws)

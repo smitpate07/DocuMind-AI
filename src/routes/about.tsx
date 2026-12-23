@@ -18,7 +18,7 @@ const PRINCIPLES = [
 function About() {
   return (
     <PageFrame index="06" eyebrow="About">
-      <div className="grid h-full grid-rows-[auto_minmax(0,1fr)] gap-[3vh] lg:grid-cols-[1.3fr_1fr] lg:grid-rows-1 lg:items-center lg:gap-16">
+      <div className="grid h-full phone:h-auto grid-rows-[auto_minmax(0,1fr)] gap-[3vh] lg:grid-cols-[1.3fr_1fr] lg:grid-rows-1 lg:items-center lg:gap-16">
         <div className="flex flex-col gap-[3vh]">
           <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground">Our vision</span>
           <motion.h1
@@ -32,7 +32,7 @@ function About() {
           <p className="max-w-xl text-[clamp(0.85rem,1.9vh,1.05rem)] leading-relaxed text-muted-foreground">
             DocuMind AI exists to unlock that knowledge — turning archives into an intelligence anyone on the team can use.
           </p>
-          <Link to="/contact" className="group inline-flex w-fit items-center gap-2 text-sm text-primary">
+          <Link to="/contact" className="phone:py-2.5 group inline-flex w-fit items-center gap-2 text-sm text-primary">
             Talk to us <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </Link>
         </div>

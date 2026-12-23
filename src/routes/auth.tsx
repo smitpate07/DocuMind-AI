@@ -130,17 +130,17 @@ function AuthPage() {
         {busy && <AuthProgress label={mode === "signin" ? "Signing you in…" : "Creating your account…"} />}
       </AnimatePresence>
       <header className="relative z-10 flex h-16 shrink-0 items-center justify-between px-5 sm:px-8 lg:px-12">
-        <Link to="/" className="flex items-center gap-2.5" aria-label="DocuMind AI home">
+        <Link to="/" className="phone:py-2 flex items-center gap-2.5" aria-label="DocuMind AI home">
           <LogoMark />
           <span className="font-display text-sm font-medium tracking-wide">DocuMind <span className="text-primary">AI</span></span>
         </Link>
-        <Link to="/welcome" className="group inline-flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground">
+        <Link to="/welcome" className="phone:py-2.5 group inline-flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground">
           <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" /> Back
         </Link>
       </header>
 
-      <main className="relative z-10 grid min-h-0 flex-1 place-items-center px-5 pb-6">
-        <div className="flex w-full max-w-md flex-col gap-3">
+      <main className="relative z-10 grid min-h-0 flex-1 place-items-center px-5 pb-6 phone:items-start phone:overflow-y-auto">
+        <div className="flex w-full max-w-md flex-col gap-3 phone:my-auto">
         <AnimatePresence>
           {(backend.status === "down" || backend.status === "degraded") && (
             <BackendNotice status={backend.status} onRetry={backend.retry} />
@@ -168,7 +168,7 @@ function AuthPage() {
               <div role="tablist" className="mt-[clamp(0.75rem,2.5vh,1.5rem)] grid grid-cols-2 rounded-full border border-border bg-background/30 p-1 text-xs">
                 {(["signin", "signup"] as const).map((m) => (
                   <button key={m} role="tab" type="button" aria-selected={mode === m} onClick={() => { setMode(m); setError(null); }}
-                    className={`rounded-full py-2 transition-colors ${mode === m ? "bg-primary/20 text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
+                    className={`rounded-full py-2 phone:py-2.5 transition-colors ${mode === m ? "bg-primary/20 text-foreground" : "text-muted-foreground hover:text-foreground"}`}>
                     {m === "signin" ? "Sign in" : "Sign up"}
                   </button>
                 ))}

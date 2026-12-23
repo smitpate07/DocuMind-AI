@@ -31,18 +31,18 @@ function Welcome() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.15 }}
       >
-        <Link to="/" className="flex items-center gap-2.5" aria-label="DocuMind AI home">
+        <Link to="/" className="phone:py-2 flex items-center gap-2.5" aria-label="DocuMind AI home">
           <LogoMark />
           <span className="font-display text-sm font-medium tracking-wide">DocuMind <span className="text-primary">AI</span></span>
         </Link>
-        <Link to="/" className="group inline-flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground">
+        <Link to="/" className="phone:py-2.5 group inline-flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground">
           <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" />
           <span className="max-sm:hidden">Back to</span> Home
         </Link>
       </motion.header>
 
-      <main className="relative z-10 grid min-h-0 flex-1 items-center px-5 py-[clamp(0.75rem,3vh,2rem)] sm:px-8 lg:px-12">
-        <div className="mx-auto grid w-full max-w-7xl items-center gap-[clamp(1.25rem,5vh,4rem)] lg:grid-cols-[1.25fr_0.75fr]">
+      <main className="relative z-10 grid min-h-0 flex-1 items-center phone:items-start phone:overflow-y-auto phone:overflow-x-hidden px-5 py-[clamp(0.75rem,3vh,2rem)] sm:px-8 lg:px-12">
+        <div className="mx-auto phone:my-auto grid w-full max-w-7xl items-center gap-[clamp(1.25rem,5vh,4rem)] lg:grid-cols-[1.25fr_0.75fr]">
           <motion.section
             initial={{ opacity: 0, y: 28, filter: "blur(8px)" }}
             animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -52,7 +52,7 @@ function Welcome() {
             <div className="mb-[clamp(0.75rem,2vh,1.25rem)] flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.3em] text-primary">
               <span className="h-px w-8 bg-primary" /> Your intelligence space
             </div>
-            <h1 className="font-display text-[clamp(2.5rem,9vh,6.5rem)] font-extralight leading-[0.95] tracking-[-0.055em]">
+            <h1 className="font-display text-[clamp(2.5rem,9vh,6.5rem)] phone:text-[clamp(2.25rem,13vw,4rem)] font-extralight leading-[0.95] tracking-[-0.055em]">
               DocuMind <span className="text-primary">AI</span>
             </h1>
             <p className="mt-[clamp(0.75rem,2.5vh,1.5rem)] font-display text-[clamp(1rem,2.8vh,1.75rem)] font-light tracking-tight text-foreground/90">
@@ -84,7 +84,7 @@ function Welcome() {
               <Link
                 key={item.to}
                 to={item.to}
-                className="group flex items-center gap-4 border-b border-foreground/15 py-[clamp(0.4rem,1.35vh,0.85rem)] backdrop-blur-[2px]"
+                className="group flex items-center gap-4 border-b border-foreground/15 py-[clamp(0.4rem,1.35vh,0.85rem)] phone:py-3 backdrop-blur-[2px]"
               >
                 <item.icon className="h-4 w-4 shrink-0 text-primary/80 transition-colors group-hover:text-primary" strokeWidth={1.5} aria-hidden="true" />
                 <span className="font-display text-[clamp(0.9rem,2.3vh,1.3rem)] font-light transition-all duration-500 group-hover:translate-x-2 group-hover:text-primary">

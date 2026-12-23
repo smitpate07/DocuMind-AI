@@ -58,7 +58,7 @@ function ChartTooltip({ active, payload, unit }: TooltipProps<number, string> & 
 function DailyChart({ data, series }: { data: UsageDay[]; series: (typeof SERIES)[number] }) {
   const total = data.reduce((sum, day) => sum + day[series.key], 0);
   return (
-    <figure className="flex min-h-0 flex-1 flex-col">
+    <figure className="flex min-h-0 flex-1 flex-col phone:h-40 phone:flex-none">
       <figcaption className="mb-1 flex items-baseline justify-between gap-2 text-[11px]">
         <span className="font-medium">{series.title}</span>
         <span className="font-mono text-[10px] text-muted-foreground">{total} total</span>
@@ -112,14 +112,14 @@ function UsagePage() {
         </Link>
         <span />
         <div className="flex items-center gap-4">
-          <Link to="/workspace" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground">
+          <Link to="/workspace" className="phone:py-2.5 inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground">
             <ArrowLeft className="h-3.5 w-3.5" /> <span className="max-sm:hidden">Back to</span> Workspace
           </Link>
           {user && <ProfileMenu user={user} theme={theme} />}
         </div>
       </header>
 
-      <main className="relative z-10 flex min-h-0 flex-1 flex-col gap-3 p-3 sm:p-4">
+      <main className="relative z-10 flex min-h-0 flex-1 flex-col gap-3 p-3 sm:p-4 phone:overflow-y-auto phone:pb-20">
         {usage.isLoading && (
           <div className="m-auto flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin text-primary" /> Loading your usage…</div>
         )}
@@ -155,7 +155,7 @@ function UsagePage() {
               />
             </section>
 
-            <div className="grid min-h-0 flex-1 gap-3 lg:grid-cols-[1.6fr_1fr]">
+            <div className="grid min-h-0 flex-1 gap-3 phone:flex-none lg:grid-cols-[1.6fr_1fr]">
               <section aria-label="Daily activity" className="glass flex min-h-0 flex-col rounded-2xl bg-background/35 p-3">
                 <div className="mb-2 flex shrink-0 items-center justify-between gap-2">
                   <h1 className="font-display text-sm">Activity</h1>
@@ -166,7 +166,7 @@ function UsagePage() {
                         role="radio"
                         aria-checked={days === range}
                         onClick={() => setDays(range)}
-                        className={`rounded-full border px-2.5 py-1 text-[10px] transition-colors ${days === range ? "glow-border bg-primary/15" : "border-border text-muted-foreground hover:text-foreground"}`}
+                        className={`rounded-full border px-2.5 py-1 phone:px-3 phone:py-2 text-[10px] transition-colors ${days === range ? "glow-border bg-primary/15" : "border-border text-muted-foreground hover:text-foreground"}`}
                       >
                         {range} days
                       </button>
@@ -176,7 +176,7 @@ function UsagePage() {
                 <div className="flex min-h-0 flex-1 flex-col gap-3">
                   {SERIES.map((series) => <DailyChart key={series.key} data={u.daily} series={series} />)}
                 </div>
-                <p className="mt-1 shrink-0 font-mono text-[9px] text-muted-foreground">Days in UTC · hover a bar for its value</p>
+                <p className="mt-1 shrink-0 font-mono text-[9px] text-muted-foreground">Days in UTC · <span className="phone:hidden">hover</span><span className="hidden phone:inline">tap</span> a bar for its value</p>
               </section>
 
               <section aria-label="Recent activity" className="glass flex min-h-0 flex-col rounded-2xl bg-background/35">

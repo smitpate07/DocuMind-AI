@@ -138,7 +138,7 @@ function ApiDocs() {
 
   return (
     <PageFrame index="05" eyebrow="API Docs">
-      <div className="grid h-full grid-rows-[auto_auto_minmax(0,1fr)] gap-[2vh] lg:grid-cols-[0.85fr_1.6fr] lg:grid-rows-1 lg:gap-8">
+      <div className="grid h-full phone:h-auto grid-rows-[auto_auto_minmax(0,1fr)] gap-[2vh] lg:grid-cols-[0.85fr_1.6fr] lg:grid-rows-1 lg:gap-8">
         <div className="flex min-h-0 flex-col gap-[2vh]">
           <div>
             <h1 className="font-display text-[clamp(1.5rem,4.4vh,2.8rem)] font-extralight leading-tight">

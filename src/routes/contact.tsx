@@ -57,7 +57,7 @@ function Contact() {
 
   return (
     <PageFrame index="07" eyebrow="Contact">
-      <div className="grid h-full grid-rows-[auto_minmax(0,1fr)] gap-[2.5vh] lg:grid-cols-[1fr_1.1fr] lg:grid-rows-1 lg:items-center lg:gap-16">
+      <div className="grid h-full phone:h-auto grid-rows-[auto_minmax(0,1fr)] gap-[2.5vh] lg:grid-cols-[1fr_1.1fr] lg:grid-rows-1 lg:items-center lg:gap-16">
         <div className="flex flex-col gap-[2.5vh]">
           <h1 className="font-display text-[clamp(1.6rem,6vh,4.25rem)] font-extralight leading-[1.04] tracking-tight">
             Let's unlock <span className="text-gradient font-light">your documents.</span>

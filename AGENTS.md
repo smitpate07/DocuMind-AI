@@ -30,7 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
-- html/body are overflow-hidden; each route is a h-dvh flex column (PageFrame) — keeps the no-scroll requirement.
+- html/body are overflow-hidden; each route is a h-dvh flex column (PageFrame) — keeps the no-scroll requirement. Phones are the exception: there the page's <main> scrolls (`phone:` variant in src/styles.css, which never matches tablets or desktops).
 - Home "Get Started" is a transparent Link positioned in % over the image's button (coords in src/routes/index.tsx) — image stays the real visual.
 - Page transitions live in __root.tsx (motion.div keyed by pathname) — one place for all routes.
 - Contact form inserts into public.contact_submissions (anon insert-only RLS) — owner reads in Cloud.

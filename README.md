@@ -85,7 +85,7 @@ Costs about **$200–250/month** at dev sizes. `make tf-destroy` removes everyth
 5. Build, push and deploy: `make ship`. It runs the database migration and rolls back if the services are unhealthy.
 6. In Lovable, set `VITE_DOCUMIND_API_URL` to `api_url` from `make tf-output`.
 
-To deploy from GitHub instead, run the `backend-deploy` workflow. For day-to-day work, use `make status`, `make logs-api` and `make rollback`. Full details are in [backend/README.md](backend/README.md).
+To deploy from GitHub instead, run the `backend-deploy` workflow. For day-to-day work, use `make status`, `make logs-api` and `make rollback`. Full details are in the [AWS deployment guide](backend/deploy/README.md).
 
 ## Project folders
 
