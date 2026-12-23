@@ -212,7 +212,7 @@ export function InsightsPanel({ docs, onActivity }: { docs: ApiDocument[]; onAct
       title="Delete this upload"
       disabled={deleteUpload.isPending && deleteUpload.variables?.id === doc.id}
       onClick={() => deleteUpload.mutate(doc)}
-      className="shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:text-destructive disabled:opacity-40"
+      className="shrink-0 rounded-md p-1 phone:p-2.5 text-muted-foreground transition-colors hover:text-destructive disabled:opacity-40"
     >
       {deleteUpload.isPending && deleteUpload.variables?.id === doc.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
     </button>
@@ -241,8 +241,8 @@ export function InsightsPanel({ docs, onActivity }: { docs: ApiDocument[]; onAct
   ];
 
   const selectClass = "w-full rounded-xl border border-input bg-background/35 px-3 py-2 text-xs outline-hidden focus:border-primary/60";
-  const primaryButton = "glow-border inline-flex items-center justify-center gap-1.5 rounded-full bg-primary/15 px-4 py-2 text-xs transition-colors hover:bg-primary/25 disabled:cursor-not-allowed disabled:opacity-50";
-  const ghostButton = "inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1.5 text-[10px] text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50";
+  const primaryButton = "glow-border inline-flex items-center justify-center gap-1.5 rounded-full bg-primary/15 px-4 py-2 phone:py-3 text-xs transition-colors hover:bg-primary/25 disabled:cursor-not-allowed disabled:opacity-50";
+  const ghostButton = "inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1.5 phone:px-3 phone:py-2.5 text-[10px] text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50";
 
   const uploadHint = (
     <p className="font-mono text-[9px] leading-relaxed text-muted-foreground">
@@ -285,7 +285,7 @@ export function InsightsPanel({ docs, onActivity }: { docs: ApiDocument[]; onAct
             role="tab"
             aria-selected={view === id}
             onClick={() => { setView(id); if (id !== "reviews") setOpenId(null); }}
-            className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-2 py-1.5 text-[11px] transition-colors ${view === id ? "glow-border bg-primary/15" : "text-muted-foreground hover:text-foreground"}`}
+            className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-2 py-1.5 phone:py-2.5 text-[11px] transition-colors ${view === id ? "glow-border bg-primary/15" : "text-muted-foreground hover:text-foreground"}`}
           >
             <Icon className="h-3.5 w-3.5" /> {text}
           </button>
@@ -363,7 +363,7 @@ export function InsightsPanel({ docs, onActivity }: { docs: ApiDocument[]; onAct
                 const checked = selectedCompare.includes(doc.id);
                 return (
                   <li key={doc.id} className={`flex items-center gap-1 rounded-lg pr-1 hover:bg-primary/5 ${checked ? "bg-primary/10" : ""}`}>
-                    <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 px-2 py-1.5 text-xs">
+                    <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 px-2 py-1.5 phone:py-2.5 text-xs">
                       <input
                         type="checkbox"
                         checked={checked}

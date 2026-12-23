@@ -60,6 +60,8 @@ export function WorkspaceView() {
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   const [msgs, setMsgs] = useState<Msg[]>([]);
+  // Citation whose passage is open on phones, as "<message index>:<citation id>".
+  const [openCite, setOpenCite] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [asking, setAsking] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
@@ -283,7 +285,7 @@ export function WorkspaceView() {
                 disabled={addSample.isPending}
                 onClick={() => addSample.mutate(sample.id)}
                 title={`Add sample document: ${sample.filename}`}
-                className="inline-flex max-w-full items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-[10px] transition-colors hover:bg-primary/20 disabled:opacity-50"
+                className="inline-flex max-w-full items-center gap-1 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 phone:px-3 phone:py-2.5 text-[10px] transition-colors hover:bg-primary/20 disabled:opacity-50"
               >
                 {addSample.isPending && addSample.variables === sample.id ? <Loader2 className="h-3 w-3 animate-spin text-primary" /> : <FilePlus2 className="h-3 w-3 text-primary" />}
                 <span className="truncate">Add sample document: {sample.filename}</span>
@@ -294,7 +296,7 @@ export function WorkspaceView() {
         {notice && <p className="mt-2 text-xs text-destructive">{notice}</p>}
       </div>
 
-      <div data-tour="documents" className="glass flex min-h-0 flex-1 flex-col rounded-2xl bg-background/35">
+      <div data-tour="documents" className="glass flex min-h-0 flex-1 flex-col rounded-2xl bg-background/35 phone:flex-none">
         <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
           <span className="flex items-center gap-2 text-xs font-medium"><Files className="h-3.5 w-3.5 text-chart-5" /> Explore Documents</span>
           <span className="font-mono text-[10px] text-muted-foreground">{docs.length} total</span>
@@ -319,14 +321,14 @@ export function WorkspaceView() {
       <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3">
         <span className="flex shrink-0 items-center gap-2 text-xs font-medium"><MessagesSquare className="h-4 w-4 text-primary" /> Ask AI</span>
         <label className="mx-2 flex min-w-0 flex-1 items-center justify-end gap-1.5 text-[10px] text-muted-foreground">
-          <span className="shrink-0">Search in</span>
+          <span className="shrink-0 max-sm:hidden">Search in</span>
           <select
             value={scopedCollection ? scope : "all"}
             onChange={(event) => changeScope(event.target.value)}
             disabled={asking}
             aria-label="Search in"
             title="Changing this starts a new chat"
-            className="min-w-0 max-w-[13rem] truncate rounded-full border border-input bg-background/40 px-2.5 py-1 text-[11px] text-foreground outline-hidden focus:border-primary/60"
+            className="min-w-0 max-w-[13rem] truncate rounded-full border border-input bg-background/40 px-2.5 py-1 phone:py-1.5 text-[11px] text-foreground outline-hidden focus:border-primary/60"
           >
             <option value="all">All documents</option>
             {collections.map((c) => (
@@ -340,11 +342,11 @@ export function WorkspaceView() {
             onClick={() => setAskView((v) => (v === "history" ? "chat" : "history"))}
             disabled={asking}
             aria-pressed={askView === "history"}
-            className={`inline-flex items-center gap-1 text-[10px] transition-colors disabled:opacity-40 ${askView === "history" ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}
+            className={`inline-flex items-center gap-1 phone:py-2.5 text-[10px] transition-colors disabled:opacity-40 ${askView === "history" ? "text-primary" : "text-muted-foreground hover:text-foreground"}`}
           >
             {openingChat ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <History className="h-3.5 w-3.5" />} {askView === "history" ? "Back to chat" : "History"}
           </button>
-          <button type="button" onClick={() => { newChat(); setAskView("chat"); }} disabled={asking || (msgs.length === 0 && askView === "chat")} className="inline-flex items-center gap-1 text-[10px] text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40">
+          <button type="button" onClick={() => { newChat(); setAskView("chat"); }} disabled={asking || (msgs.length === 0 && askView === "chat")} className="inline-flex items-center gap-1 phone:py-2.5 text-[10px] text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40">
             <MessageSquarePlus className="h-3.5 w-3.5" /> New chat
           </button>
         </div>
@@ -372,7 +374,7 @@ export function WorkspaceView() {
                       type="button"
                       disabled={asking}
                       onClick={() => void askQuestion(question)}
-                      className="rounded-xl border border-primary/25 bg-primary/5 px-3 py-1.5 text-left text-xs leading-snug transition-colors hover:border-primary/50 hover:bg-primary/10 disabled:opacity-50"
+                      className="rounded-xl border border-primary/25 bg-primary/5 px-3 py-1.5 phone:py-2.5 text-left text-xs leading-snug transition-colors hover:border-primary/50 hover:bg-primary/10 disabled:opacity-50"
                     >
                       {question}
                     </button>
@@ -398,9 +400,21 @@ export function WorkspaceView() {
               {msg.citations && msg.citations.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-1.5 border-t border-border pt-2">
                   {msg.citations.map((cite) => (
-                    <span key={cite.id} title={cite.snippet} className="max-w-full truncate rounded-md border border-primary/25 bg-primary/10 px-1.5 py-0.5 font-mono text-[9px] text-primary">
+                    <button
+                      key={cite.id}
+                      type="button"
+                      title={cite.snippet}
+                      onClick={() => setOpenCite((current) => (current === `${index}:${cite.id}` ? null : `${index}:${cite.id}`))}
+                      className="max-w-full cursor-default truncate rounded-md border border-primary/25 bg-primary/10 px-1.5 py-0.5 text-left font-mono text-[9px] text-primary phone:px-2 phone:py-2"
+                    >
                       {cite.id} · {cite.filename} · p.{cite.page}
-                    </span>
+                    </button>
+                  ))}
+                  {/* Touch screens have no hover: tapping a citation shows its passage here. */}
+                  {msg.citations.filter((cite) => openCite === `${index}:${cite.id}`).map((cite) => (
+                    <p key={`passage-${cite.id}`} className="hidden w-full rounded-md border border-border bg-background/40 px-2.5 py-2 text-xs leading-relaxed text-muted-foreground phone:block">
+                      {cite.snippet}
+                    </p>
                   ))}
                 </div>
               )}
@@ -413,7 +427,7 @@ export function WorkspaceView() {
           ))
         )}
       </div>
-      <DemoHint id="ask" n={3} className="mx-3 mb-2">Click a sample question or type your own. Answers cite the file and page: hover a citation to read the passage.</DemoHint>
+      <DemoHint id="ask" n={3} className="mx-3 mb-2">Click a sample question or type your own. Answers cite the file and page: <span className="phone:hidden">hover</span><span className="hidden phone:inline">tap</span> a citation to read the passage.</DemoHint>
       <form onSubmit={ask} className="flex shrink-0 items-center gap-2 border-t border-border p-3">
         <input value={q} onChange={(event) => setQ(event.target.value)} maxLength={4000} placeholder={scopeReady ? (scopedCollection ? `Ask about “${scopedCollection.name}”…` : "Ask a question…") : scopedCollection ? "No processed documents in this collection yet" : "Upload a document to start asking"} aria-label="Question" className="min-w-0 flex-1 rounded-full border border-input bg-background/35 px-4 py-2.5 text-sm outline-hidden focus:border-primary/60" />
         <button type="submit" disabled={asking || !q.trim()} aria-label="Send question" className="glow-border flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/15 transition-colors hover:bg-primary/25 disabled:opacity-50">
@@ -452,7 +466,7 @@ export function WorkspaceView() {
       )}
       <ParticleBackground motion="calm" />
       <header className="relative z-10 grid h-16 shrink-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 border-b border-border bg-background/25 px-4 backdrop-blur-md sm:px-6">
-        <Link to="/" className="flex items-center gap-2.5" aria-label="DocuMind AI home">
+        <Link to="/" className="phone:py-2 flex items-center gap-2.5" aria-label="DocuMind AI home">
           <LogoMark />
           <span className="hidden font-display text-sm sm:inline">DocuMind <span className="text-primary">AI</span> <span className="ml-2 text-muted-foreground">{demo ? "Demo" : "Workspace"}</span></span>
         </Link>
@@ -467,13 +481,13 @@ export function WorkspaceView() {
             {connected ? "AI engine connected · answers cite their sources" : documents.isError ? "AI engine unreachable" : "Connecting to the AI engine…"}
           </div>
         )}
-        <div className="flex items-center gap-3 sm:gap-4">
-          <Link to="/welcome" className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"><ArrowLeft className="h-3.5 w-3.5" /> <span className="max-sm:hidden">Back to</span> Welcome</Link>
+        <div className="flex items-center gap-3 sm:gap-4 phone:col-start-3">
+          <Link to="/welcome" className="phone:py-2.5 inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"><ArrowLeft className="h-3.5 w-3.5" /> <span className="max-sm:hidden">Back to</span> Welcome</Link>
           {demo ? (
             <Link
               data-tour="signup"
               to={user ? "/workspace" : "/auth"}
-              className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-medium transition-colors hover:bg-primary/20"
+              className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 phone:py-2.5 text-xs font-medium transition-colors hover:bg-primary/20"
             >
               <UserPlus className="h-3.5 w-3.5 text-primary" />
               {user ? "Your workspace" : <><span className="max-sm:hidden">Sign up to use your own files</span><span className="sm:hidden">Sign up</span></>}
@@ -486,18 +500,18 @@ export function WorkspaceView() {
 
       <div className="relative z-10 flex shrink-0 gap-2 px-3 pt-3 sm:px-4 lg:hidden" role="tablist" aria-label="Workspace panels">
         {(["docs", "ask", "insights"] as const).map((item) => (
-          <button key={item} role="tab" aria-selected={tab === item} onClick={() => setTab(item)} className={`flex-1 rounded-full border px-2 py-2 text-[11px] backdrop-blur-md transition-colors ${tab === item ? "glow-border bg-primary/15" : "border-border bg-background/25 text-muted-foreground"}`}>
+          <button key={item} role="tab" aria-selected={tab === item} onClick={() => setTab(item)} className={`flex-1 rounded-full border px-2 py-2 phone:py-2.5 text-[11px] backdrop-blur-md transition-colors ${tab === item ? "glow-border bg-primary/15" : "border-border bg-background/25 text-muted-foreground"}`}>
             {item === "docs" ? "Documents" : item === "ask" ? "Ask AI" : "Insights"}
           </button>
         ))}
       </div>
 
-      <main className="relative z-10 grid min-h-0 flex-1 gap-3 p-3 sm:p-4 lg:grid-cols-[1fr_1.15fr]">
-        <div className={`min-h-0 ${tab === "docs" ? "grid" : "hidden"} lg:grid`}>{docsPanel}</div>
+      <main className="relative z-10 grid min-h-0 flex-1 gap-3 p-3 phone:grid-cols-1 sm:p-4 lg:grid-cols-[1fr_1.15fr]">
+        <div className={`min-h-0 ${tab === "docs" ? "grid phone:block phone:overflow-y-auto" : "hidden"} lg:grid`}>{docsPanel}</div>
         <div className={`min-h-0 flex-col gap-2 ${tab === "ask" || tab === "insights" ? "flex" : "hidden"} lg:flex`}>
           {rightSwitch}
-          <div data-tour="ask" className={`min-h-0 flex-1 ${tab === "insights" ? "hidden" : "grid"}`}>{askPanel}</div>
-          <div data-tour="insights" className={`min-h-0 flex-1 ${tab === "insights" ? "grid" : "hidden"}`}><InsightsPanel docs={docs} /></div>
+          <div data-tour="ask" className={`min-h-0 flex-1 ${tab === "insights" ? "hidden" : "grid phone:grid-cols-1"}`}>{askPanel}</div>
+          <div data-tour="insights" className={`min-h-0 flex-1 ${tab === "insights" ? "grid phone:grid-cols-1" : "hidden"}`}><InsightsPanel docs={docs} /></div>
         </div>
       </main>
     </div>

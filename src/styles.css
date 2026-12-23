@@ -11,6 +11,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Phones, upright or on their side. Tablets and desktops never match, so phone: classes can't change them. */
+@custom-variant phone {
+  @media (width < 640px), ((height < 500px) and (width < 1024px)) {
+    @slot;
+  }
+}
+
 /*
  * Design system definition.
  *
@@ -252,6 +259,24 @@ html.circle-cursor :is(input:not([type="checkbox"]):not([type="radio"]):not([typ
 }
 html:not(.circle-cursor) .circle-cursor-ring {
   display: none;
+}
+
+/* Phones only (same condition as the phone: variant). Unlayered, so it wins over the utility classes. */
+@media (width < 640px), ((height < 500px) and (width < 1024px)) {
+  /* iOS zooms the page when a focused field's text is under 16px. */
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+  /* The smallest labels are too small to read on a phone. */
+  .text-\[9px\],
+  .text-\[10px\] {
+    font-size: 11px;
+  }
+  .text-\[11px\] {
+    font-size: 12px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

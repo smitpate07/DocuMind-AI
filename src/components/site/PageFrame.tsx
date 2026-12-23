@@ -16,14 +16,14 @@ export function PageFrame({ eyebrow, index, children }: { eyebrow: string; index
       <Ambient />
       <SiteHeader />
       <div className="flex shrink-0 items-center justify-between px-5 pb-2 sm:px-8 lg:px-12">
-        <button type="button" onClick={goBack} className="group inline-flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground">
+        <button type="button" onClick={goBack} className="group inline-flex items-center gap-2 text-xs text-muted-foreground transition-colors hover:text-foreground phone:py-2.5 phone:pr-4">
           <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-1" /> Back
         </button>
         <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-primary/80">
           {index} — {eyebrow}
         </span>
       </div>
-      <main className="min-h-0 flex-1 px-5 pb-5 sm:px-8 lg:px-12 lg:pb-8">{children}</main>
+      <main className="min-h-0 flex-1 px-5 pb-5 sm:px-8 lg:px-12 lg:pb-8 phone:overflow-y-auto phone:overflow-x-hidden phone:pb-20 phone:pt-2">{children}</main>
     </div>
   );
 }

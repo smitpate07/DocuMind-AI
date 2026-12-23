@@ -117,8 +117,8 @@ export function ChatHistory({
                           aria-label="Chat title"
                           className="min-w-0 flex-1 rounded-md border border-input bg-background/40 px-2 py-1 text-xs outline-hidden focus:border-primary/60"
                         />
-                        <button type="submit" aria-label="Save title" className="p-1 text-primary"><Check className="h-3.5 w-3.5" /></button>
-                        <button type="button" aria-label="Cancel" onClick={() => setRenaming(null)} className="p-1 text-muted-foreground"><X className="h-3.5 w-3.5" /></button>
+                        <button type="submit" aria-label="Save title" className="p-1 phone:p-2.5 text-primary"><Check className="h-3.5 w-3.5" /></button>
+                        <button type="button" aria-label="Cancel" onClick={() => setRenaming(null)} className="p-1 phone:p-2.5 text-muted-foreground"><X className="h-3.5 w-3.5" /></button>
                       </form>
                     ) : (
                       <button type="button" onClick={() => onOpen(c)} className="min-w-0 flex-1 text-left">
@@ -136,17 +136,17 @@ export function ChatHistory({
                       <div className="flex shrink-0 items-center">
                         {confirming ? (
                           <>
-                            <button type="button" onClick={() => remove.mutate(c.id)} disabled={remove.isPending} className="rounded-md px-1.5 py-0.5 text-[10px] text-destructive hover:bg-destructive/10">
+                            <button type="button" onClick={() => remove.mutate(c.id)} disabled={remove.isPending} className="rounded-md px-1.5 py-0.5 phone:px-3 phone:py-2.5 text-[10px] text-destructive hover:bg-destructive/10">
                               {remove.isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : "Delete"}
                             </button>
-                            <button type="button" aria-label="Keep chat" onClick={() => setConfirmingDelete(null)} className="p-1 text-muted-foreground"><X className="h-3.5 w-3.5" /></button>
+                            <button type="button" aria-label="Keep chat" onClick={() => setConfirmingDelete(null)} className="p-1 phone:p-2.5 text-muted-foreground"><X className="h-3.5 w-3.5" /></button>
                           </>
                         ) : (
                           <>
-                            <button type="button" aria-label={`Rename ${c.title}`} onClick={() => setRenaming({ id: c.id, title: c.title })} className="p-1 text-muted-foreground opacity-60 transition-opacity hover:text-foreground group-hover:opacity-100">
+                            <button type="button" aria-label={`Rename ${c.title}`} onClick={() => setRenaming({ id: c.id, title: c.title })} className="p-1 phone:p-2.5 text-muted-foreground opacity-60 transition-opacity hover:text-foreground group-hover:opacity-100">
                               <Pencil className="h-3.5 w-3.5" />
                             </button>
-                            <button type="button" aria-label={`Delete ${c.title}`} onClick={() => setConfirmingDelete(c.id)} className="p-1 text-muted-foreground opacity-60 transition-opacity hover:text-destructive group-hover:opacity-100">
+                            <button type="button" aria-label={`Delete ${c.title}`} onClick={() => setConfirmingDelete(c.id)} className="p-1 phone:p-2.5 text-muted-foreground opacity-60 transition-opacity hover:text-destructive group-hover:opacity-100">
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
                           </>

@@ -52,4 +52,17 @@ describe("Demo tour", () => {
     fireEvent.keyDown(document.body, { key: "ArrowRight" });
     expect(screen.getByText("2 · Explore your documents")).toBeInTheDocument();
   });
+
+  it("keeps the card on screen when the highlighted panel fills a phone screen", () => {
+    vi.stubGlobal("innerWidth", 390);
+    vi.stubGlobal("innerHeight", 844);
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({ left: 12, top: 134, right: 378, bottom: 834, width: 366, height: 700 } as DOMRect);
+
+    fireEvent.click(screen.getByRole("button", { name: "Start tour" }));
+    act(() => void vi.advanceTimersByTime(500));
+
+    const card = screen.getByRole("button", { name: "Next" }).closest<HTMLElement>(".pointer-events-auto")!;
+    expect(card.style.bottom).toBe("12px");
+    vi.restoreAllMocks();
+  });
 });

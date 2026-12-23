@@ -72,7 +72,7 @@ function HowItWorks() {
 
   return (
     <PageFrame index="03" eyebrow="How It Works">
-      <div className="flex h-full flex-col justify-between gap-[3vh]">
+      <div className="flex h-full flex-col justify-between gap-[3vh] phone:h-auto phone:gap-8">
         <div className="flex flex-col gap-[1.6vh]">
           <div className="flex flex-wrap gap-2" role="tablist" aria-label="Workflow">
             {(Object.keys(FLOWS) as FlowKey[]).map((key) => (
@@ -81,7 +81,7 @@ function HowItWorks() {
                 role="tab"
                 aria-selected={flow === key}
                 onClick={() => { setFlow(key); setStep(0); }}
-                className={`rounded-full border px-4 py-1.5 text-xs transition-colors ${flow === key ? "glow-border bg-primary/15 text-foreground" : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"}`}
+                className={`rounded-full border px-4 py-1.5 text-xs transition-colors phone:py-2.5 ${flow === key ? "glow-border bg-primary/15 text-foreground" : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground"}`}
               >
                 {FLOWS[key].label}
               </button>
@@ -104,7 +104,7 @@ function HowItWorks() {
                   <button type="button" onClick={() => setStep(i)} className="group flex flex-col items-center gap-3" aria-current={i === step ? "step" : undefined}>
                     <motion.span
                       animate={{ scale: i === step ? 1.12 : 1 }}
-                      className={`relative flex h-[clamp(2.75rem,9vh,5rem)] w-[clamp(2.75rem,9vh,5rem)] items-center justify-center rounded-full border bg-background transition-colors ${done ? "border-primary/70 text-primary shadow-[0_0_30px_-4px_var(--glow)]" : "border-border text-muted-foreground group-hover:border-primary/40"}`}
+                      className={`relative flex h-[clamp(2.75rem,9vh,5rem)] w-[clamp(2.75rem,9vh,5rem)] phone:h-13 phone:w-13 items-center justify-center rounded-full border bg-background transition-colors ${done ? "border-primary/70 text-primary shadow-[0_0_30px_-4px_var(--glow)]" : "border-border text-muted-foreground group-hover:border-primary/40"}`}
                     >
                       <st.icon className="h-[40%] w-[40%]" strokeWidth={1.4} />
                       {i === step && <span className="absolute inset-0 animate-ping rounded-full border border-primary/40" />}
@@ -117,7 +117,7 @@ function HowItWorks() {
           </ol>
         </div>
 
-        <div className="glass grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 rounded-3xl p-[clamp(1rem,3.5vh,2.25rem)]">
+        <div className="glass grid grid-cols-[minmax(0,1fr)_auto] max-sm:grid-cols-1 items-center gap-4 rounded-3xl p-[clamp(1rem,3.5vh,2.25rem)]">
           <AnimatePresence mode="wait">
             <motion.div key={`${flow}-${step}`} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.35 }} className="min-w-0">
               <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-primary">Step {step + 1} of {STEPS.length}</span>
@@ -125,7 +125,7 @@ function HowItWorks() {
               <p className="mt-1.5 max-w-xl text-[clamp(0.8rem,1.8vh,1rem)] text-muted-foreground">{s.text}</p>
             </motion.div>
           </AnimatePresence>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2 max-sm:justify-between">
             <button type="button" aria-label="Previous step" disabled={step === 0} onClick={() => setStep((v) => Math.max(0, v - 1))} className="flex h-11 w-11 items-center justify-center rounded-full border border-border transition-colors hover:border-primary/50 disabled:opacity-30">
               <ArrowLeft className="h-4 w-4" />
             </button>

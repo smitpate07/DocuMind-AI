@@ -9,7 +9,7 @@ import { createContext, useCallback, useContext, useEffect, useLayoutEffect, use
 export type DemoTourTarget = "upload" | "documents" | "ask" | "insights" | "signup";
 export type DemoTourStep = {
   title: string;
-  body: string;
+  body: ReactNode;
   /** Element marked data-tour="<target>"; none centres the card on screen. */
   target?: DemoTourTarget;
   /** Panel to show first (on small screens only one panel is visible at a time). */
@@ -38,7 +38,11 @@ const DEMO_TOUR: DemoTourStep[] = [
     target: "ask",
     tab: "ask",
     title: "3 · Ask AI",
-    body: "Click a sample question, or type your own (the demo answers its prepared questions). Answers cite the file and page: hover a citation to see the passage. “Search in” limits answers to one collection, and History reopens past chats.",
+    body: (
+      <>
+        Click a sample question, or type your own (the demo answers its prepared questions). Answers cite the file and page: <span className="phone:hidden">hover</span><span className="hidden phone:inline">tap</span> a citation to see the passage. <span className="phone:hidden">“Search in”</span><span className="hidden phone:inline">The document menu</span> limits answers to one collection, and History reopens past chats.
+      </>
+    ),
   },
   {
     target: "insights",
@@ -131,7 +135,7 @@ export function DemoHint({ id, n, children, className = "" }: { id: string; n: n
     <div className={`flex shrink-0 items-start gap-2 rounded-lg border border-chart-5/30 bg-chart-5/5 px-2 py-1.5 text-[10px] leading-snug text-muted-foreground ${className}`}>
       <span className="mt-px flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-chart-5/20 font-mono text-[9px] text-chart-5">{n}</span>
       <span className="min-w-0 flex-1">{children}</span>
-      <button type="button" aria-label="Hide this tip" onClick={() => guide.hideHint(id)} className="shrink-0 text-muted-foreground/70 transition-colors hover:text-foreground">
+      <button type="button" aria-label="Hide this tip" onClick={() => guide.hideHint(id)} className="shrink-0 text-muted-foreground/70 transition-colors hover:text-foreground phone:-m-2 phone:p-2.5">
         <X className="h-3 w-3" />
       </button>
     </div>
@@ -141,6 +145,8 @@ export function DemoHint({ id, n, children, className = "" }: { id: string; n: n
 const PAD = 6; // space between the highlighted element and its outline
 const CARD_W = 320;
 const GAP = 12;
+const CARD_ROOM = 240; // height to keep free for the card
+const PHONE = "(width < 640px), ((height < 500px) and (width < 1024px))"; // same as the phone: variant in styles.css
 
 function TourOverlay({ index, onBack, onNext, onClose }: { index: number; onBack: () => void; onNext: () => void; onClose: () => void }) {
   const step = DEMO_TOUR[index]!;
@@ -161,6 +167,11 @@ function TourOverlay({ index, onBack, onNext, onClose }: { index: number; onBack
       setRect(r && r.width > 0 && r.height > 0 ? r : null);
       setViewport({ w: window.innerWidth, h: window.innerHeight });
     };
+    // On phones the panel scrolls, so the target can start out of view.
+    const reveal = setTimeout(() => {
+      if (window.matchMedia?.(PHONE).matches) document.querySelector(`[data-tour="${step.target}"]`)?.scrollIntoView?.({ block: "nearest" });
+    }, 80);
+    window.addEventListener("scroll", measure, true);
     frame = requestAnimationFrame(() => (frame = requestAnimationFrame(measure)));
     // The panel switch for this step renders in an effect after this one; measure again once it has.
     const settle = setTimeout(measure, 160);
@@ -173,6 +184,8 @@ function TourOverlay({ index, onBack, onNext, onClose }: { index: number; onBack
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(settle);
+      clearTimeout(reveal);
+      window.removeEventListener("scroll", measure, true);
       observer.disconnect();
       window.removeEventListener("resize", measure);
     };
@@ -202,7 +215,10 @@ function TourOverlay({ index, onBack, onNext, onClose }: { index: number; onBack
     style = { left: rect.left - GAP - cardW, top: Math.min(Math.max(rect.top, 12), viewport.h - 260) };
   } else {
     const left = Math.min(Math.max(rect.left + rect.width / 2 - cardW / 2, 12), viewport.w - cardW - 12);
-    style = rect.bottom + 240 < viewport.h ? { left, top: rect.bottom + GAP } : { left, bottom: Math.max(viewport.h - rect.top + GAP, 12) };
+    if (rect.bottom + CARD_ROOM < viewport.h) style = { left, top: rect.bottom + GAP };
+    else if (rect.top >= CARD_ROOM) style = { left, bottom: viewport.h - rect.top + GAP };
+    // Target nearly fills the screen (phones): sit over its bottom edge rather than off the top of the screen.
+    else style = { left, bottom: 12 };
   }
 
   return (
@@ -242,23 +258,23 @@ function TourOverlay({ index, onBack, onNext, onClose }: { index: number; onBack
           <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-chart-5">
             {index === 0 ? "Demo tour" : `Step ${index} of ${DEMO_TOUR.length - 1}`}
           </p>
-          <button type="button" onClick={onClose} aria-label="Close tour" className="text-muted-foreground transition-colors hover:text-foreground">
+          <button type="button" onClick={onClose} aria-label="Close tour" className="text-muted-foreground transition-colors hover:text-foreground phone:-m-2.5 phone:p-2.5">
             <X className="h-3.5 w-3.5" />
           </button>
         </div>
         <h2 className="mt-1.5 font-display text-sm">{step.title}</h2>
         <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{step.body}</p>
         <div className="mt-3 flex items-center justify-between gap-2">
-          <button type="button" onClick={onClose} className="text-[11px] text-muted-foreground transition-colors hover:text-foreground">
+          <button type="button" onClick={onClose} className="phone:py-2.5 text-[11px] text-muted-foreground transition-colors hover:text-foreground">
             {index === 0 ? "Skip" : "End tour"}
           </button>
           <div className="flex gap-2">
             {index > 0 && (
-              <button type="button" onClick={onBack} className="rounded-full border border-border px-3 py-1 text-[11px] transition-colors hover:border-primary/40">
+              <button type="button" onClick={onBack} className="rounded-full border border-border px-3 py-1 phone:px-4 phone:py-2.5 text-[11px] transition-colors hover:border-primary/40">
                 Back
               </button>
             )}
-            <button type="button" onClick={onNext} autoFocus className="rounded-full bg-primary px-3 py-1 text-[11px] font-medium text-primary-foreground transition-opacity hover:opacity-90">
+            <button type="button" onClick={onNext} autoFocus className="rounded-full bg-primary px-3 py-1 phone:px-4 phone:py-2.5 text-[11px] font-medium text-primary-foreground transition-opacity hover:opacity-90">
               {index === 0 ? "Start tour" : last ? "Finish" : "Next"}
             </button>
           </div>

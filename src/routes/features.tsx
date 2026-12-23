@@ -41,7 +41,7 @@ function Features() {
 
   return (
     <PageFrame index="02" eyebrow="Features">
-      <div className="grid h-full grid-rows-[auto_minmax(0,1fr)] gap-[2.5vh] lg:grid-cols-[0.9fr_1.4fr] lg:grid-rows-1 lg:gap-10">
+      <div className="grid h-full phone:h-auto grid-rows-[auto_minmax(0,1fr)] gap-[2.5vh] lg:grid-cols-[0.9fr_1.4fr] lg:grid-rows-1 lg:gap-10">
         <div className="glass relative hidden min-h-0 overflow-hidden rounded-3xl p-[clamp(1.25rem,4vh,2.75rem)] lg:flex lg:flex-col">
           <AnimatePresence mode="wait">
             <motion.div
@@ -82,7 +82,7 @@ function Features() {
           <h1 className="font-display text-[clamp(1.5rem,4vh,2.2rem)] font-extralight">
             Three capabilities, <span className="text-gradient">one mind.</span>
           </h1>
-          <Link to="/docs" className="inline-flex shrink-0 items-center gap-1 pb-1 text-xs text-primary">API <ArrowUpRight className="h-3.5 w-3.5" /></Link>
+          <Link to="/docs" className="inline-flex shrink-0 items-center gap-1 pb-1 phone:py-2.5 text-xs text-primary">API <ArrowUpRight className="h-3.5 w-3.5" /></Link>
         </div>
 
         <div className="grid min-h-0 grid-cols-1 gap-[clamp(0.5rem,1.4vh,1rem)] sm:grid-cols-3">

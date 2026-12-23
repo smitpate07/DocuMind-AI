@@ -135,12 +135,12 @@ export function DocumentList({
         </div>
         <div className="flex items-center gap-1.5">
           {doc.status === "failed" && (
-            <button type="button" aria-label={`Retry ${doc.filename}`} onClick={() => retry.mutate(doc)} className="p-0.5 text-muted-foreground transition-colors hover:text-primary">
+            <button type="button" aria-label={`Retry ${doc.filename}`} onClick={() => retry.mutate(doc)} className="p-0.5 phone:p-2.5 text-muted-foreground transition-colors hover:text-primary">
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
           )}
           <DropdownMenu>
-            <DropdownMenuTrigger aria-label={`Collections for ${doc.filename}`} className="rounded-md p-0.5 text-muted-foreground outline-hidden transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+            <DropdownMenuTrigger aria-label={`Collections for ${doc.filename}`} className="rounded-md p-0.5 phone:p-2.5 text-muted-foreground outline-hidden transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
               <MoreHorizontal className="h-4 w-4" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
@@ -203,7 +203,7 @@ export function DocumentList({
                   aria-expanded={open}
                   aria-label={`${open ? "Collapse" : "Expand"} ${collection.name}`}
                   onClick={() => setCollapsed((state) => ({ ...state, [collection.id]: open }))}
-                  className="flex shrink-0 items-center gap-1 text-muted-foreground"
+                  className="flex shrink-0 items-center gap-1 phone:py-2.5 text-muted-foreground"
                 >
                   <ChevronRight className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-90" : ""}`} />
                   <FolderOpen className="h-4 w-4 text-primary" />
@@ -222,17 +222,17 @@ export function DocumentList({
                       aria-label="Collection name"
                       className="min-w-0 flex-1 rounded-md border border-input bg-background/40 px-2 py-0.5 text-xs outline-hidden focus:border-primary/60"
                     />
-                    <button type="submit" aria-label="Save name" className="p-0.5 text-primary"><Check className="h-3.5 w-3.5" /></button>
-                    <button type="button" aria-label="Cancel" onClick={() => setRenaming(null)} className="p-0.5 text-muted-foreground"><X className="h-3.5 w-3.5" /></button>
+                    <button type="submit" aria-label="Save name" className="p-0.5 phone:p-2.5 text-primary"><Check className="h-3.5 w-3.5" /></button>
+                    <button type="button" aria-label="Cancel" onClick={() => setRenaming(null)} className="p-0.5 phone:p-2.5 text-muted-foreground"><X className="h-3.5 w-3.5" /></button>
                   </form>
                 ) : (
-                  <button type="button" onClick={() => setCollapsed((state) => ({ ...state, [collection.id]: open }))} className="min-w-0 flex-1 truncate text-left text-xs font-medium" title={collection.name}>
+                  <button type="button" onClick={() => setCollapsed((state) => ({ ...state, [collection.id]: open }))} className="min-w-0 flex-1 truncate phone:py-2.5 text-left text-xs font-medium" title={collection.name}>
                     {collection.name}
                   </button>
                 )}
                 <span className="shrink-0 font-mono text-[10px] text-muted-foreground">{members.length}</span>
                 <DropdownMenu>
-                  <DropdownMenuTrigger aria-label={`Actions for ${collection.name}`} className="rounded-md p-0.5 text-muted-foreground outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+                  <DropdownMenuTrigger aria-label={`Actions for ${collection.name}`} className="rounded-md p-0.5 phone:p-2.5 text-muted-foreground outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
                     <MoreHorizontal className="h-4 w-4" />
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-60">

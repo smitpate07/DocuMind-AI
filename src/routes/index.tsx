@@ -52,7 +52,7 @@ function Home() {
         <div className="absolute right-[5%] top-[20%] h-[50vmin] w-[50vmin] rounded-full bg-accent/10 blur-3xl [animation:drift_20s_ease-in-out_infinite_reverse]" />
       </div>
 
-      <div className="absolute inset-x-0 top-0 z-30">
+      <div className="absolute inset-x-0 top-0 z-30 phone:hidden">
         <header className="relative z-40 flex h-16 shrink-0 items-center justify-end gap-3 px-5 sm:px-8 lg:px-12">
           <Link
             to="/demo"
@@ -69,7 +69,30 @@ function Home() {
         </header>
       </div>
 
-      <main className="flex min-h-0 flex-1 items-center justify-center">
+      {/* Phones: the same artwork without its drawn-in text and button, which are real ones here. */}
+      <section className="hidden min-h-0 flex-1 overflow-y-auto px-6 pb-20 pt-4 phone:flex">
+        <div className="m-auto flex w-full max-w-3xl flex-col items-center gap-4 landscape:flex-row landscape:gap-8">
+          <div className="relative aspect-square w-[min(100%,44dvh)] shrink-0 landscape:w-[min(42vw,72dvh)]">
+            {/* 98%: a square crop starting just right of the text in the image. */}
+            <img src={heroAsset.url} alt="" className="absolute inset-0 h-full w-full select-none object-cover object-[98%_50%]" draggable={false} />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 shadow-[inset_0_0_36px_18px_var(--background)]" />
+          </div>
+          <div className="flex w-full max-w-sm flex-col gap-3 text-center landscape:text-left">
+            <h1 className="font-display text-[clamp(2.25rem,11vw,3.25rem)] font-light leading-none tracking-tight">
+              DocuMind <span className="text-primary">AI</span>
+            </h1>
+            <p className="text-base text-muted-foreground">Unlocking Document Intelligence.</p>
+            <Link to="/welcome" className="glow-border mt-3 rounded-full bg-primary/15 px-6 py-3.5 text-center text-base font-medium text-foreground active:bg-primary/25">
+              Get Started
+            </Link>
+            <Link to="/demo" className="rounded-full border border-border px-6 py-3.5 text-center text-base text-foreground active:bg-primary/10">
+              Try the demo
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <main className="flex min-h-0 flex-1 items-center justify-center phone:hidden">
         <motion.div
           className="relative"
           style={{ width: "min(100vw, calc(100dvh * 1920 / 1072))", aspectRatio: "1920 / 1072" }}
