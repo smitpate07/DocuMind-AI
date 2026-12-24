@@ -19,7 +19,6 @@
 - **AI chatbots make things up.** DocuMind answers only from your files, cites every point, and says when nothing supports an answer.
 - **Comparing versions by hand misses changes.** DocuMind lists what's shared, different and unique across 2–5 documents.
 - **Unchecked AI output is risky.** A person approves each summary or comparison before it becomes a PDF or Word report.
-- **Confidential files need privacy.** Each user sees only their own data, and AI keys stay in the browser.
 
 Useful for legal, finance, HR, research, purchasing and compliance teams.
 
